@@ -354,12 +354,48 @@ commit message：`generate use case texts`（与第 8 次使用合并为同一�
 
 ---
 
+## 第 10 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（用例图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/03-use-cases.md` 生成 PlantUML 用例图，写入 `specs/04-use-case-model.puml`：使用 `@startuml` / `@enduml`；参与者至少含 Reader、Student、Teacher、Librarian、SystemAdmin；Student 与 Teacher 泛化自 Reader；用例至少含注册账号、查询图书、预约图书、查询借阅信息、办理借书、办理还书、办理借阅证、添加图书、删除图书、维护规则；准确表达 include、extend 与泛化关系；只修改该文件。
+
+### Agent 修改文件
+
+- specs/04-use-case-model.puml
+
+### 输出摘要
+
+生成文本化用例图：5 个参与者（Reader 为父类型，Student/Teacher 泛化自 Reader）；16 个用例按四个包分组（账户与办证管理、馆藏与图书管理、读者自助服务、借还与罚款业务）；关系含 UC-012 include UC-015、UC-012 extend 预约分配副本、UC-014 extend 预约超时释放；注释说明借还由管理员代理经办、UC-015 可独立启动、无外部系统参与者等约定。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 9 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（2） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/19-ai-usage-log.md` |
+| 累计使用次数 | 10 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（3） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

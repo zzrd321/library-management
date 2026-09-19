@@ -1,0 +1,434 @@
+@startuml
+' 领域类图：图书管理系统
+' 对应文档：specs/05-domain-model.md（领域模型）
+' 上游需求：specs/02-requirements.md、specs/03-use-cases.md
+' 约束：specs/constitution.md（UML-as-Spec，文本化图定义）
+' 范围：仅领域层；不含 Controller、Repository、DTO 等设计类
+
+title 图书管理系统 — 领域类图（Domain Class Diagram）
+
+skinparam class {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+  ArrowColor #A80036
+  AttributeIconSize 0
+}
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ==================== 枚举与值对象 ====================
+
+package "值对象与枚举" {
+
+  class Money <<ValueObject>> {
+    amount : Decimal(2)
+    currency : str = "CNY"
+    --
+    + add(other) : Money
+    + min(other) : Money
+    + equals(other) : bool
+  }
+
+  class Barcode <<ValueObject>> {
+    value : str
+    --
+    + equals(other) : bool
+  }
+
+  class ISBN <<ValueObject>> {
+    value : str
+  }
+
+  class ReaderNumber <<ValueObject>> {
+    value : str
+    remark : 学号/工号，业务唯一键
+  }
+
+  class BorrowPeriod <<ValueObject>> {
+    days : int
+  }
+
+  enum ReaderCategory {
+    JUNIOR_COLLEGE
+    UNDERGRADUATE
+    POSTGRADUATE
+    DOCTORAL
+    TEACHER
+  }
+
+  enum CardStatus {
+    ACTIVE
+    LOST
+    FROZEN
+    CANCELLED
+  }
+
+  enum ItemStatus {
+    AVAILABLE
+    BORROWED
+    RESERVED
+    UNAVAILABLE
+  }
+
+  enum ItemType {
+    CHINESE_BOOK
+    FOREIGN_BOOK
+    CHINESE_MAGAZINE
+    FOREIGN_MAGAZINE
+    THESIS
+  }
+
+  enum Language {
+    CHINESE
+    FOREIGN
+  }
+
+  enum LoanStatus {
+    ACTIVE
+    RETURNED
+  }
+
+  enum ReservationStatus {
+    WAITING
+    READY
+    CANCELLED
+    FULFILLED
+  }
+
+  enum FineStatus {
+    UNPAID
+    PAID
+  }
+
+  enum Role {
+    READER
+    LIBRARIAN
+    SYSTEM_ADMIN
+  }
+}
+
+' ==================== 读者与账户 ====================
+
+package "读者与账户" {
+
+  abstract class Reader <<Entity>> {
+    id : ReaderId
+    name : str
+    category : ReaderCategory
+    reader_number : ReaderNumber
+    contact : str
+    registered_at : date
+    deleted : bool
+    --
+    + is_active() : bool
+    + has_valid_card() : bool
+    + current_loan_count(loans) : int
+    + has_overdue(loans, today) : bool
+    + can_reserve(reservations, policy) : bool
+    {abstract} + allowed_categories() : set
+  }
+
+  class StudentReader <<Entity>> {
+    grade : str
+    --
+    + allowed_categories() : set
+    remark : 专科生/本科生/研究生/博士生
+  }
+
+  class TeacherReader <<Entity>> {
+    department : str
+    --
+    + allowed_categories() : set
+    remark : 分类固定为 TEACHER
+  }
+
+  class BorrowCard <<Entity>> {
+    id : CardId
+    card_no : str
+    status : CardStatus
+    issued_at : date
+    updated_at : date
+    --
+    + issue(card_no) : void
+    + report_lost() : void
+    + freeze() : void
+    + cancel() : void
+    + is_borrowable() : bool
+    + is_returnable() : bool
+  }
+
+  class Librarian <<Entity>> {
+    id : LibrarianId
+    name : str
+    staff_no : str
+    role : Role = LIBRARIAN
+    deleted : bool
+    --
+    + is_active() : bool
+    + has_role(role) : bool
+  }
+
+  class SystemAdmin <<Entity>> {
+    id : AdminId
+    name : str
+    staff_no : str
+    role : Role = SYSTEM_ADMIN
+    deleted : bool
+    --
+    + is_active() : bool
+    + has_role(role) : bool
+  }
+}
+
+' ==================== 馆藏 ====================
+
+package "馆藏与副本" {
+
+  class BookTitle <<Entity>> <<AggregateRoot>> {
+    id : TitleId
+    title : str
+    authors : str
+    isbn : ISBN
+    publisher : str
+    category_code : str
+    item_type : ItemType
+    deleted : bool
+    --
+    + add_item(item) : void
+    + remove_item(item) : void
+    + available_items() : list
+    + has_available_item() : bool
+    + next_reservation() : Reservation
+  }
+
+  abstract class LibraryItem <<Entity>> {
+    id : ItemId
+    barcode : Barcode
+    location : str
+    status : ItemStatus
+    deleted : bool
+    --
+    + is_available() : bool
+    + mark_borrowed() : void
+    + mark_available() : void
+    + mark_reserved() : void
+    + mark_unavailable() : void
+    {abstract} + item_type() : ItemType
+  }
+
+  class Book <<Entity>> {
+    language : Language
+    edition : str
+    --
+    + item_type() : ItemType
+  }
+
+  class Magazine <<Entity>> {
+    language : Language
+    issue_no : str
+    --
+    + item_type() : ItemType
+  }
+
+  class Thesis <<Entity>> {
+    advisor : str
+    awarding_unit : str
+    degree : str
+    --
+    + item_type() : ItemType
+  }
+}
+
+' ==================== 借还与预约 ====================
+
+package "借还与预约" {
+
+  class Loan <<Entity>> <<AggregateRoot>> {
+    id : LoanId
+    borrowed_at : date
+    due_date : date
+    returned_at : date
+    status : LoanStatus
+    --
+    + create(reader, item, policy, borrow_date) : Loan
+    + is_overdue(on_date) : bool
+    + overdue_days(return_date) : int
+    + return_item(return_date, operator) : void
+  }
+
+  class Reservation <<Entity>> {
+    id : ReservationId
+    created_at : datetime
+    status : ReservationStatus
+    ready_at : datetime
+    expire_at : datetime
+    --
+    + mark_ready(ready_time) : void
+    + is_expired(now) : bool
+    + cancel(reason) : void
+    + fulfill() : void
+  }
+}
+
+' ==================== 规则与罚款 ====================
+
+package "规则策略与罚款" {
+
+  class BorrowPolicy <<Policy>> {
+    category : ReaderCategory
+    max_books : int
+    loan_days : int
+    --
+    + limit() : int
+    + period() : BorrowPeriod
+    + due_date_from(borrow_date) : date
+    + within_limit(current_count) : bool
+  }
+
+  class FineRule <<Policy>> {
+    item_type : ItemType
+    daily_rate : Money
+    cap : Money
+    --
+    + rate() : Money
+    + capped(amount) : Money
+  }
+
+  class FineRecord <<Entity>> <<AggregateRoot>> {
+    id : FineId
+    item_type : ItemType
+    overdue_days : int
+    daily_rate : Money
+    amount : Money
+    status : FineStatus
+    created_at : date
+    --
+    + create(loan, rule, calculator) : FineRecord
+    + is_unpaid() : bool
+  }
+}
+
+' ==================== 领域服务 ====================
+
+package "领域服务" {
+
+  class LendingEligibility <<DomainService>> {
+    --
+    + check(reader, card, loans, policy, today) : EligibilityResult
+    remark : 校验借阅证状态、额度、超期未还
+  }
+
+  class FineCalculator <<DomainService>> {
+    --
+    + overdue_days(loan, return_date) : int
+    + calculate(loan, return_date, rule) : Money
+    + calculate_for_reader(loans, rules) : list
+  }
+
+  class ReservationQueue <<DomainService>> {
+    --
+    + enqueue(title, reader, now) : Reservation
+    + next_in_line(title) : Reservation
+    + allocate(item, now) : Reservation
+    + release_expired(title, now) : list
+  }
+}
+
+' ==================== 继承（泛化）关系 ====================
+
+Reader <|-- StudentReader
+Reader <|-- TeacherReader
+
+LibraryItem <|-- Book
+LibraryItem <|-- Magazine
+LibraryItem <|-- Thesis
+
+' ==================== 关联 / 聚合 / 组合 ====================
+
+' Reader 聚合：与 BorrowCard 一对一强关联
+Reader "1" *-- "0..1" BorrowCard : 持有 >
+
+' Reader 与借还、预约、罚款
+Reader "1" -- "0..*" Loan : 借阅 >
+Reader "1" -- "0..*" Reservation : 预约 >
+Reader "1" -- "0..*" FineRecord : 产生 >
+
+' BookTitle 聚合：包含副本与预约队列
+BookTitle "1" *-- "0..*" LibraryItem : 馆藏副本 >
+BookTitle "1" *-- "0..*" Reservation : 预约队列(FIFO) >
+
+' 借阅与罚款
+LibraryItem "1" -- "0..1" Loan : 被借阅 <
+Loan "1" -- "0..1" FineRecord : 超期生成 >
+
+' 经办管理员
+Librarian "1" -- "0..*" Loan : 经办 >
+
+' ==================== 依赖（规则应用） ====================
+
+Reader ..> BorrowPolicy : 按 category 取额度/期限 >
+Loan ..> BorrowPolicy : 计算应还日期 >
+LibraryItem ..> FineRule : item_type() 取日单价 >
+FineRecord ..> FineRule : 计费依据 >
+BorrowCard ..> CardStatus : 状态 >
+Loan ..> LoanStatus : 状态 >
+Reservation ..> ReservationStatus : 状态 >
+SystemAdmin ..> BorrowPolicy : 维护 >
+SystemAdmin ..> FineRule : 维护 >
+SystemAdmin ..> BorrowCard : 办理/注销 >
+
+' 领域服务依赖
+LendingEligibility ..> Reader : 校验 >
+LendingEligibility ..> BorrowCard : 校验 >
+LendingEligibility ..> Loan : 校验 >
+LendingEligibility ..> BorrowPolicy : 校验 >
+FineCalculator ..> Loan : 计算依据 >
+FineCalculator ..> FineRule : 计算依据 >
+FineCalculator ..> FineRecord : 生成 >
+ReservationQueue ..> BookTitle : 维护队列 >
+ReservationQueue ..> Reservation : 排序/分配 >
+ReservationQueue ..> LibraryItem : 状态变更 >
+
+' ==================== 约束说明 ====================
+
+note right of Reader
+  **聚合根**
+  BorrowCard 与 Reader 一对一强关联且状态联动，
+  归入 Reader 聚合以保证跨实体状态同事务完成
+end note
+
+note right of BookTitle
+  **聚合根**
+  包含 LibraryItem 集合与 Reservation 队列；
+  has_available_item() == false 时才允许预约（BR-008）
+end note
+
+note bottom of LibraryItem
+  **状态机**
+  AVAILABLE → BORROWED → AVAILABLE / RESERVED
+  任意状态 → UNAVAILABLE（剔旧，终态）
+end note
+
+note right of BorrowPolicy
+  **策略对象**
+  按读者分类给出册数上限与借阅期限：
+  专科 3/30，本科 5/30，研究生 10/60，
+  博士生 15/60，教师 20/90（BR-002）
+  不因借出物类型改变（BR-002）
+end note
+
+note right of FineRule
+  **策略对象**
+  按借出物类型给出日罚金与封顶：
+  中文图书 0.2、外文图书 0.5、中文杂志 0.1、
+  外文杂志 0.2、论文 0.5（元/天），封顶 50.00（BR-003/004）
+end note
+
+note as N1
+  **本图范围**
+  仅领域层：实体、值对象、枚举、策略对象与领域服务。
+  不含 Controller、Application Service、
+  Repository 实现、DTO 与数据库表。
+end note
+
+@enduml

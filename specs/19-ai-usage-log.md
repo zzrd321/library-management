@@ -498,12 +498,48 @@ UML建模（领域类图）
 
 ---
 
+## 第 14 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+架构设计
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md`、`specs/05-domain-model.md`、`specs/constitution.md` 生成 `specs/07-architecture.md`：采用分层架构与 MVC；至少包含 Presentation/Controller、Application Service、Domain、Infrastructure/Persistence、Test 五层；说明每层职责；说明 reader、card、catalog、circulation、reservation、fine、admin 七个模块；说明权限控制、异常处理、事务边界、业务规则落点；说明设计模式（Strategy、Factory、Repository、Service Layer、DTO、MVC）；只修改该文件。
+
+### Agent 修改文件
+
+- specs/07-architecture.md
+
+### 输出摘要
+
+生成架构说明 v1：五层架构总览与依赖方向表、MVC 角色映射；五层职责与目录结构建议；七个模块与领域对象/应用服务/路由前缀对照表；权限控制策略（三角色静态判定、用例—角色矩阵、数据归属校验）；异常处理策略（领域异常层次、分层处理约定、状态码与错误码映射表）；事务边界（一应用服务方法一事务、各用例原子操作、状态条件更新与乐观锁并发控制）；业务规则落点表（BR-001～BR-017 → 领域类，并列出禁止落点）；设计模式表（Strategy、Factory、Repository、Service Layer、DTO、MVC 及 State/Value Object/DI）；办理借书流程示例；与需求和章程的追溯表。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 13 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6） |
+| 累计使用次数 | 14 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（1） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

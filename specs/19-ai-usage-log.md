@@ -1,0 +1,365 @@
+# AI 使用日志（AI Usage Log）
+
+> 用途：记录本项目中使用 Agent 的每一次操作过程，满足 `specs/constitution.md` 第 2.3 条的可追溯要求。
+> 工具说明：本项目中实际使用的工具为 **CodeBuddy（IDE 内置 AI 编码助手）**。
+> 记录原则：如实记录 Agent 的修改、人类审查发现的问题与处置结果；审查结果不得由 Agent 代笔。
+
+---
+
+## 第 1 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+项目初始化
+
+### 输入 Prompt 摘要
+
+创建 `library-management-ai` 项目目录与 `specs/` 子目录，创建 21 个规格文件（编号 00–19 及 `constitution.md`），执行 `git init`、`git add .`、首次提交。
+
+### Agent 修改文件
+
+- specs/00-project-brief.md（创建空文件）
+- specs/01-clarifying-questions.md（创建空文件）
+- specs/02-requirements.md（创建空文件）
+- specs/03-use-cases.md（创建空文件）
+- specs/04-use-case-model.puml（创建空文件）
+- specs/05-domain-model.md（创建空文件）
+- specs/06-domain-class-diagram.puml（创建空文件）
+- specs/07-architecture.md（创建空文件）
+- specs/08-package-diagram.puml（创建空文件）
+- specs/09-design-model.md（创建空文件）
+- specs/10-sequence-borrow-book.puml（创建空文件）
+- specs/11-sequence-return-book.puml（创建空文件）
+- specs/12-sequence-reserve-book.puml（创建空文件）
+- specs/13-database-design.md（创建空文件）
+- specs/14-api-spec.md（创建空文件）
+- specs/15-test-plan.md（创建空文件）
+- specs/16-tasks.md（创建空文件）
+- specs/17-risk-analysis.md（创建空文件）
+- specs/18-review-checklist.md（创建空文件）
+- specs/19-ai-usage-log.md（创建空文件）
+- specs/constitution.md（创建空文件）
+
+### 输出摘要
+
+建立项目骨架：目录、21 个空规格文件、Git 仓库初始化。首次 `git commit` 因未配置提交身份失败，Agent 未擅自修改 git config，而是提示用户自行配置。
+
+### 人工审查结果
+
+人类确认目录与文件清单无误，自行完成全局 git 身份配置后要求 Agent 重试提交。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`init AI-era library management experiment`
+
+---
+
+## 第 2 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析（文档提交）
+
+### 输入 Prompt 摘要
+
+用户已完成 `specs/00-project-brief.md` 的内容撰写，要求执行 `git add` 与 `git commit` 提交该文件。
+
+### Agent 修改文件
+
+- specs/00-project-brief.md（仅执行暂存与提交，未修改内容）
+
+### 输出摘要
+
+将人类撰写的 66 行项目简介入库。Agent 本轮未生成任何内容，只执行 Git 操作。
+
+### 人工审查结果
+
+内容由人类撰写，Agent 未参与生成，无需审查纠正。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`add project brief`
+
+---
+
+## 第 3 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析
+
+### 输入 Prompt 摘要
+
+阅读 `specs/00-project-brief.md`，暂不生成正式需求，仅提出澄清问题：覆盖参与者、用例、业务规则、借阅规则、罚款规则、预约规则、权限、数据、架构、测试与教学复杂度；问题数 20–30 个，按类别组织；写入 `specs/01-clarifying-questions.md`；文末预留「人类回答」区域；不修改其他文件。
+
+### Agent 修改文件
+
+- specs/01-clarifying-questions.md
+
+### 输出摘要
+
+Agent 首版生成 53 个问题，超出 20–30 的约束，随即自查并重写；最终版本为 30 个问题，按 11 个类别（A 参与者、B 用例、C 图书与馆藏、D 借阅规则、E 罚款规则、F 预约规则、G 权限、H 数据、I 架构与选型、J 测试、K 教学复杂度与交付）组织，文末提供 30 行 `TBD` 回答表格与补充说明区。
+
+### 人工审查结果
+
+人类逐条回答全部 30 个问题并将文件顶部状态改为「已回答」，未提出对问题本身的修正意见。关键裁决包括：三固定角色与 Reader 子类型设计、借阅额度与期限矩阵、按日固定单价与 50 元封顶、预约 FIFO 与 3 天保留期、分层架构与 REST API 形态、核心用例四项的自动化测试要求。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`answer clarifying questions`
+
+---
+
+## 第 4 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析（项目章程）
+
+### 输入 Prompt 摘要
+
+基于 `00-project-brief.md` 与 `01-clarifying-questions.md` 生成 `specs/constitution.md`：约束 Agent 生成 Specs、UML、代码与测试的行为；强调 UML-as-Spec（必须 PlantUML 或 Mermaid 文本格式）、人工审查、Baseline 后不得擅改、分层架构与 MVC、业务规则不得写在 Controller、权限控制、核心用例自动化测试；只修改该文件。
+
+### Agent 修改文件
+
+- specs/constitution.md
+
+### 输出摘要
+
+生成 11 条章程：术语定义、UML-as-Spec、人工审查与留痕、Specs 基线变更流程（五步）、四层架构与依赖方向、业务规则归属领域层、三角色权限控制、核心用例三层测试、交付节奏与 commit 粒度、9 项禁止事项、违反处理；附变更记录表。
+
+### 人工审查结果
+
+人类审查通过并提交，未提出修正意见。章程中约定的技术选型、删除策略等未定事项留由后续需求文档裁决。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`add development constitution`
+
+---
+
+## 第 5 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析
+
+### 输入 Prompt 摘要
+
+基于 `00-project-brief.md`、`01-clarifying-questions.md`、`constitution.md` 生成 `specs/02-requirements.md`：正式需求规格格式，含项目目标、参与者、功能需求、非功能需求、业务规则；功能需求编号 FR-001…FR-016（按指定清单）、业务规则编号 BR-001…；每条功能需求须有可验证验收标准；不含 Project Brief 明确暂不实现的功能；不确定点写入「待确认问题」；只修改该文件。
+
+### Agent 修改文件
+
+- specs/02-requirements.md
+
+### 输出摘要
+
+生成 SRS v1：项目目标 G-1～G-5；范围外清单 OOS-1～OOS-14；参与者与读者分类；FR-001～FR-016（每条含允许角色、前置条件、基本流程、异常流程、Given/When/Then 验收标准、关联规则）；BR-001～BR-017；NFR-001～NFR-012；待确认问题 Q1～Q12；需求→规则追溯矩阵。
+
+### 人工审查结果
+
+提交前未经完整人工审查（文档状态为「待审查」即入库），后续由审查意见驱动修正，见第 6、7 次使用。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`generate requirements spec`
+
+---
+
+## 第 6 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析（审查意见修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/02-requirements.md`：FR-011/FR-012 允许角色删除「读者本人发起」，仅保留 `LIBRARIAN`（经办）与 `SYSTEM_ADMIN`，并同步调整前置条件与异常流程；Q7 裁决为不新增「标记罚款已缴」需求，在 FR-015 与 BR-013 中说明仅记录 `UNPAID`、`PAID` 留作扩展；Q1–Q6、Q8–Q12 的默认假设更新为最终决定（学号/工号唯一键、在途业务拒绝删除、保留历史不交接、不允许重复预约、读者主动查询不通知、自然日不顺延、技术栈选择 Python 3.10+ + FastAPI + SQLAlchemy + SQLite、规则仅对未来借阅生效、不实现主动取消）；文档状态改为「已审查待修订」。
+
+### Agent 修改文件
+
+- specs/02-requirements.md
+
+### 输出摘要
+
+版本升至 v1.1、状态改为「已审查待修订」；FR-011/FR-012 全面改为管理员代理经办口径（含新增越权与缺参验收标准、借阅与归还记录关联经办管理员）；FR-001/FR-004 引入学号/工号业务唯一键；FR-003/FR-007/FR-009 固化「存在在途业务拒绝删除」；FR-005 明确保留历史不交接；FR-014 落实 Q6/Q8/Q12；FR-015、BR-013 落实 Q7；FR-016 落实 Q11；NFR-005 落实 Q10 技术栈；§7 改为「需求裁决记录」并新增 §7.1 借阅与归还经办角色裁决。
+
+### 人工审查结果
+
+审查发现的偏差：Agent 初版误将借阅与归还设定为「读者本人可发起」，与实验指导书「借阅和归还由图书管理员代理完成」冲突，已修正。其余为 Q1–Q12 的正式裁决，Agent 已逐条落地。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`generate requirements spec`（与第 5 次使用合并为同一提交，因修订发生在需求文档首次入库之前）
+
+---
+
+## 第 7 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+需求分析（审查意见修订）
+
+### 输入 Prompt 摘要
+
+修订 `specs/02-requirements.md`：修正 BR-016 权限矩阵内部矛盾，将「FR-010/011/012/013/014 为 READER（本人）、LIBRARIAN、SYSTEM_ADMIN」改为「FR-010/013/014 为 READER（本人）、LIBRARIAN、SYSTEM_ADMIN；FR-011/012 为 LIBRARIAN 与 SYSTEM_ADMIN」，确保与 FR-011/012/013/014 的允许角色一致；同步检查 §8 追溯矩阵中 FR-011、FR-012 关联业务规则的逻辑自洽性。
+
+### Agent 修改文件
+
+- specs/02-requirements.md
+
+### 输出摘要
+
+修正 BR-016 用例—角色矩阵并补入 §7.1 引用；§8 追溯矩阵及 §4 各需求末尾「关联规则」同步更新：FR-011 增补 BR-017（应还日期按自然日计算），FR-012 增补 BR-016（经办角色权限判定）与 BR-017。
+
+### 人工审查结果
+
+审查发现 Agent 在第 6 次修订中只改了 FR 层的角色，遗漏了 BR-016 权限矩阵的同步，导致规则层与需求层矛盾；本次修正后 BR-016 与 FR-010～FR-014 的允许角色逐项一致。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`generate requirements spec`（与第 5 次使用合并为同一提交，因修订发生在需求文档首次入库之前）
+
+---
+
+## 第 8 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（用例规格）
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md` 生成 `specs/03-use-cases.md`：识别所有参与者与核心用例；每个用例含用例编号、名称、主要参与者、次要参与者、前置条件、后置条件、基本事件流、备选事件流、异常事件流、关联需求编号；重点详述办理借书、办理还书、预约图书、办理借阅证、计算超期罚款；只修改该文件。
+
+### Agent 修改文件
+
+- specs/03-use-cases.md
+
+### 输出摘要
+
+生成用例规格 v1：参与者（Reader 含 Student/Teacher 子类型、Librarian、SystemAdmin）与参与者—用例总览矩阵；核心用例识别（UC-011 办理借书、UC-012 办理还书、UC-014 预约图书、UC-015 计算超期罚款）；UC-001～UC-016 完整十要素描述，其中五个重点用例补充「业务规则」与「关键验收点」；用例间关系（include / extend / precede）；用例 → 需求 → 业务规则追溯矩阵。
+
+### 人工审查结果
+
+人类审查通过，并提出两项需裁决的疑问：
+1. UC-002 备选流 2a（旧证注销后可重新核发）为 Agent 对 BR-001 的推断，需求文档未直接写明；
+2. UC-015 与 UC-012 的 include 关系是否允许 UC-015 独立启动（FR-015 允许角色含 `LIBRARIAN`、`SYSTEM_ADMIN`）。
+
+两项均在第 9 次使用中由人类裁决后修订。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`generate use case texts`
+
+---
+
+## 第 9 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（用例规格修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/03-use-cases.md`：疑问 1 裁决为保留 UC-002 备选流 2a，并补充「注销后重新办证允许直接重新核发新证，无需特殊审批，但仅限无在途业务（未还图书、有效预约）的情况」；疑问 2 裁决为修改 UC-015 与 UC-012 的关系——UC-015 主要参与者改为系统（由 UC-012 内部触发）+ Librarian + SystemAdmin，基本事件流增加独立启动分支（按读者标识或借阅记录标识计算逾期天数并生成/查询罚款记录），§4 include 关系补充 UC-015 可独立启动说明，关键验收点补充「管理员可独立触发罚款计算并查询结果」。
+
+### Agent 修改文件
+
+- specs/03-use-cases.md
+
+### 输出摘要
+
+UC-002 备选流 2a 保留并追加「无在途业务」限定；UC-015 重写参与者、前置条件（双路径）、后置条件、基本事件流步骤 1（1a 由 UC-012 触发 / 1b 独立启动）、异常事件流（双路径回滚语义 + 越权 + 标识无效）；新增两条独立启动相关验收点；§4 include 关系补充说明；UC-015 业务规则与 §5 追溯矩阵增补 BR-016。
+
+### 人工审查结果
+
+人类已审查完成并要求提交。审查确认：UC-002 重新办证限定与 Q2 裁决口径一致；UC-015 独立启动分支与 FR-015 允许角色一致，且不影响 UC-012 的 include 语义。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+commit message：`generate use case texts`（与第 8 次使用合并为同一提交，因修订发生在用例文档首次入库之前）
+
+---
+
+## 附录：使用统计
+
+| 项 | 值 |
+| --- | --- |
+| 累计使用次数 | 9 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（2） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/19-ai-usage-log.md` |
+| 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
+| 代码与测试 | 尚未进入编码实现与测试生成阶段 |

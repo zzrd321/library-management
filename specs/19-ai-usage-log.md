@@ -606,12 +606,48 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 17 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+架构设计（数据库设计修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/13-database-design.md`：FR-011/012 允许 SYSTEM_ADMIN 经办借还，故 `loans.operator_id` 不能单一外键指向 `librarians.id`——将其外键列改为「无外键（逻辑引用）」并补充说明「具体关联表由 operator_role 决定，SQLite 不支持多态外键，由应用层保证引用完整性」；同步修正 §3 表关系汇总中 librarians → loans 为逻辑关联；版本改为 v1（已审查）。
+
+### Agent 修改文件
+
+- specs/13-database-design.md
+
+### 输出摘要
+
+§2.7 `operator_id` 外键列改为「无外键（逻辑引用）」，说明补入多态引用规则与应用层保证引用完整性的理由；§3 表关系汇总中 librarians → loans 改为逻辑关联（`operator_id` + `operator_role = 'LIBRARIAN'`），并新增 system_admins → loans 逻辑关联行；§3 外键行为说明补充多态引用不建物理外键；文档版本改为 v1（已审查）。
+
+### 人工审查结果
+
+审查发现 Agent 初版把经办人限定为 `librarians` 单一外键，与 FR-011/012 允许 SYSTEM_ADMIN 经办冲突；修订后与需求一致。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工确认后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 16 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（3） |
+| 累计使用次数 | 17 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（4） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

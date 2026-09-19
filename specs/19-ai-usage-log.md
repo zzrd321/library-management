@@ -462,12 +462,48 @@ Reader 聚合行的一致性需求明确为「一对一强关联且状态联动�
 
 ---
 
+## 第 13 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（领域类图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/05-domain-model.md` 生成 PlantUML 领域类图，写入 `specs/06-domain-class-diagram.puml`：使用 `@startuml` / `@enduml`；表达类、属性、核心方法；表达继承、关联、聚合或组合；Reader 与 StudentReader/TeacherReader、LibraryItem 与 Book/Magazine/Thesis、Reader 与 BorrowCard/Loan/Reservation 的关系清晰；BorrowPolicy 和 FineRule 的作用清晰；不加入 Controller、Repository、DTO 等设计类。
+
+### Agent 修改文件
+
+- specs/06-domain-class-diagram.puml
+
+### 输出摘要
+
+生成文本化领域类图：6 个包（值对象与枚举、读者与账户、馆藏与副本、借还与预约、规则策略与罚款、领域服务）；18 个领域元素含属性与核心方法；泛化关系（Reader←Student/TeacherReader，LibraryItem←Book/Magazine/Thesis）；组合关系（Reader*BorrowCard、BookTitle*LibraryItem、BookTitle*Reservation）；关联（Reader-Loan/Reservation/FineRecord、LibraryItem-Loan、Loan-FineRecord、Librarian-Loan）；依赖（实体指向 BorrowPolicy/FineRule，领域服务指向被操作实体）；聚合根、状态机与策略默认值注释；明确标注不含 Controller/Repository/DTO。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+图形渲染校验通过：使用插件自带 plantuml.jar 本地渲染，无语法错误，成功生成 PNG（482 KB）；人工查看渲染结果确认泛化、组合、关联与依赖关系均正确表达。
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 12 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（5） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/19-ai-usage-log.md` |
+| 累计使用次数 | 13 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

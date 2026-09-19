@@ -1,0 +1,149 @@
+@startuml
+' 用例图：图书管理系统
+' 对应文档：specs/03-use-cases.md（用例规格）
+' 上游需求：specs/02-requirements.md（FR-001 ~ FR-016）
+' 约束：specs/constitution.md（UML-as-Spec，文本化图定义）
+
+title 图书管理系统 — 用例模型（Use Case Model）
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam actor {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+}
+
+' ==================== 参与者 ====================
+
+actor "读者\n(Reader)" as Reader
+actor "学生读者\n(Student)" as Student
+actor "教师读者\n(Teacher)" as Teacher
+actor "图书管理员\n(Librarian)" as Librarian
+actor "系统管理员\n(SystemAdmin)" as SystemAdmin
+
+' 参与者泛化关系
+Reader <|-- Student
+Reader <|-- Teacher
+
+' ==================== 用例 ====================
+
+package "账户与办证管理" {
+  usecase "UC-001 注册读者账号" as UC001
+  usecase "UC-002 办理借阅证" as UC002
+  usecase "UC-003 删除借阅证" as UC003
+  usecase "UC-004 添加图书管理员" as UC004
+  usecase "UC-005 删除图书管理员" as UC005
+  usecase "UC-016 维护借阅规则和罚款规则" as UC016
+}
+
+package "馆藏与图书管理" {
+  usecase "UC-006 添加图书\n(标题信息)" as UC006
+  usecase "UC-007 删除图书\n(标题信息)" as UC007
+  usecase "UC-008 添加馆藏副本" as UC008
+  usecase "UC-009 删除馆藏副本" as UC009
+}
+
+package "读者自助服务" {
+  usecase "UC-010 查询图书" as UC010
+  usecase "UC-013 查询借阅信息" as UC013
+  usecase "UC-014 预约图书" as UC014
+}
+
+package "借还与罚款业务" {
+  usecase "UC-011 办理借书" as UC011
+  usecase "UC-012 办理还书" as UC012
+  usecase "UC-015 计算超期罚款" as UC015
+}
+
+' 扩展用例（扩展点）
+usecase "分配预约副本\n«扩展点：存在有效预约»" as UCEXT1
+usecase "预约超时释放\n«扩展点：保留期超期未取»" as UCEXT2
+
+' ==================== 参与者与用例的关联 ====================
+
+' 读者（含学生读者、教师读者子类型）
+Reader --> UC001
+Reader --> UC010
+Reader --> UC013
+Reader --> UC014
+
+' 图书管理员
+Librarian --> UC006
+Librarian --> UC007
+Librarian --> UC008
+Librarian --> UC009
+Librarian --> UC010
+Librarian --> UC011
+Librarian --> UC012
+Librarian --> UC013
+Librarian --> UC014
+Librarian --> UC015
+
+' 系统管理员
+SystemAdmin --> UC002
+SystemAdmin --> UC003
+SystemAdmin --> UC004
+SystemAdmin --> UC005
+SystemAdmin --> UC016
+SystemAdmin --> UC006
+SystemAdmin --> UC007
+SystemAdmin --> UC008
+SystemAdmin --> UC009
+SystemAdmin --> UC010
+SystemAdmin --> UC011
+SystemAdmin --> UC012
+SystemAdmin --> UC013
+SystemAdmin --> UC014
+SystemAdmin --> UC015
+
+' ==================== 用例间关系 ====================
+
+' include：办理还书必须调用计算超期罚款
+UC012 ..> UC015 : <<include>>
+
+' extend：仅当存在有效预约时才分配（BR-009、BR-010）
+UC012 <.. UCEXT1 : <<extend>>
+
+' extend：仅当保留期超期未取时才取消并释放（BR-010）
+UC014 <.. UCEXT2 : <<extend>>
+
+' ==================== 说明 ====================
+
+note right of UC011
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起借阅
+  （实验指导书要求，见 03 §7.1 对应裁决）
+end note
+
+note right of UC012
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起归还
+end note
+
+note right of UC015
+  可由 UC-012 内部触发；
+  也可由 Librarian / SystemAdmin 独立启动
+  （查询罚款记录或手动触发结算）
+end note
+
+note bottom of Reader
+  Student 与 Teacher 为 Reader 的子类型，
+  借阅额度与期限按读者分类确定（BR-002）
+end note
+
+note as N1
+  **约定**
+  1. 不设游客/未注册用户参与者（A3）
+  2. 无外部系统参与者：不实现通知网关、
+     支付系统与统一身份认证
+  3. 读者仅可查询与操作本人数据（BR-016）
+  4. 用例编号 UC-0XX 对应需求 FR-0XX
+end note
+
+@enduml

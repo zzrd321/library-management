@@ -534,12 +534,48 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 15 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+架构设计（包图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/07-architecture.md` 生成 PlantUML 包图，写入 `specs/08-package-diagram.puml`：表达分层架构；表达 presentation、application、domain、infrastructure、dto、test 主要包；表达 reader、card、catalog、circulation、reservation、fine、admin 七个模块包；表达依赖方向；体现 Controller 不得直接依赖 Repository、Infrastructure 可实现 Repository 接口；不修改其他文件。
+
+### Agent 修改文件
+
+- specs/08-package-diagram.puml
+
+### 输出摘要
+
+生成文本化包图：分层架构包（test / presentation / application / domain / infrastructure，各层内含子包，dto 以 schemas 与 application.dto 体现）；业务模块包（reader、card、catalog、circulation、reservation、fine、admin）及各模块跨层构件说明注释；层间依赖虚线（自上而下，test 依赖全部层）；关键约束注释（Controller 禁止依赖 Repository、Repository 抽象接口由 infrastructure 实现、业务规则落点、依赖方向总则）。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+图形渲染校验通过：使用插件自带 plantuml.jar 本地渲染，无语法错误，成功生成 PNG（264 KB）；人工查看渲染结果确认分层包、模块包与依赖方向均正确表达。
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 14 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/19-ai-usage-log.md` |
+| 累计使用次数 | 15 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（2） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

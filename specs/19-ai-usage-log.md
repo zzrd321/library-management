@@ -390,12 +390,48 @@ UML建模（用例图）
 
 ---
 
+## 第 11 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（领域模型）
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md` 与 `specs/03-use-cases.md` 生成 `specs/05-domain-model.md`：识别核心领域类；每个类含类名、职责、关键属性、关键方法或行为、约束、与其他类的关系；必须考虑 Reader / StudentReader / TeacherReader 与 LibraryItem / Book / Magazine / Thesis 的继承或分类关系；必须包含 BorrowCard、Loan、Reservation、BorrowPolicy、FineRule、FineRecord；说明哪些类属于实体、值对象、服务或策略；只修改该文件。
+
+### Agent 修改文件
+
+- specs/05-domain-model.md
+
+### 输出摘要
+
+生成领域模型 v1：按构造型分类（实体 14 个、值对象与枚举 14 个、策略对象 2 个、领域服务 3 个、仓储接口 9 个）；18 个领域元素逐条给出职责、属性、行为、约束与关系；读者与借出物两组继承关系的设计理由（子类用 `allowed_categories()` 约束分类、额度仍由 BorrowPolicy 决定；中文/外文以 `Language` 属性而非继承表达）；聚合与一致性边界（BookTitle 聚合含副本与预约队列）；四个关键状态机（副本、借阅证、预约、罚款）；领域类 → 业务规则 → 需求追溯矩阵。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 10 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（3） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/19-ai-usage-log.md` |
+| 累计使用次数 | 11 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（4） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

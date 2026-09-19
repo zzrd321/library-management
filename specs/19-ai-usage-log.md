@@ -570,12 +570,48 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 16 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+架构设计（数据库设计）
+
+### 输入 Prompt 摘要
+
+根据 `specs/05-domain-model.md` 与 `specs/07-architecture.md` 生成 `specs/13-database-design.md`：找出需要持久化的领域类并转换为关系模型；每张表列出表名、字段名、类型、是否为空、主键、外键、唯一约束、默认值、说明；必须包含 readers、borrow_cards、librarians、system_admins、book_titles、library_items、loans、reservations、borrow_policies、fine_rules、fine_records；说明索引设计；说明领域继承到关系数据库的映射策略；只修改该文件。
+
+### Agent 修改文件
+
+- specs/13-database-design.md
+
+### 输出摘要
+
+生成数据库设计 v1：持久化领域类清单（值对象内嵌为列、领域服务不持久化）；11 张表的完整字段定义（金额以分存储、日期 ISO-8601 文本、枚举加 CHECK、逻辑删除与乐观锁 version 列）；表关系汇总与外键行为（一律 RESTRICT，因全局逻辑删除）；索引设计表（含三条 SQLite 部分唯一索引：一人一有效证、同一副本一条 ACTIVE 借阅、防重复有效预约）；关键约束 DDL 示例与状态条件更新示例；继承映射策略对比（STI / JTI / TPC）并选定单表继承，给出两组继承层次的判别列与子类专属列及选择理由；映射职责由 Infrastructure Mapper + Factory 承担；表 → 领域类 → 业务规则追溯表。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 15 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（2） |
+| 累计使用次数 | 16 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（3） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

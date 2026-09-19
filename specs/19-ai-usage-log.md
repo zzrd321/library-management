@@ -426,12 +426,48 @@ UML建模（领域模型）
 
 ---
 
+## 第 12 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML建模（领域模型修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/05-domain-model.md`：在 §5 聚合与一致性边界表格中将 BorrowCard 明确为 Reader 聚合内元素，并在表格下方补充「BorrowCard 与 Reader 为一对一强关联且状态联动，将其归入 Reader 聚合可确保跨实体状态（如读者注销时借阅证同步失效）在同事务内完成，简化事务边界」的说明；在 §3.15、§3.16、§3.17 三个领域服务的职责描述中各增加一句「该领域服务承担跨实体的业务规则，将规则从实体中抽离可满足 constitution.md 的可测试性要求（NFR-002），且避免 Loan / BookTitle 实体膨胀」。
+
+### Agent 修改文件
+
+- specs/05-domain-model.md
+
+### 输出摘要
+
+Reader 聚合行的一致性需求明确为「一对一强关联且状态联动（注销后不可借）」，并新增 BorrowCard 归属说明段落；FineCalculator、ReservationQueue、LendingEligibility 三条职责描述分别补入领域服务抽取理由（对应避免 Loan、BookTitle 实体膨胀）。
+
+### 人工审查结果
+
+审查确认两项裁决：BorrowCard 归入 Reader 聚合（不拆为独立聚合）；三个领域服务保留（不合并回实体）。Agent 已逐条落地，未新增其他改动。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+尚未提交（待人工确认后提交）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 11 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（4） |
+| 累计使用次数 | 12 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（5） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

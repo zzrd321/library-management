@@ -386,7 +386,7 @@ UML建模（用例图）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `49a454b` — generate use case diagram
 
 ---
 
@@ -422,7 +422,7 @@ UML建模（领域模型）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `85eb826` — generate domain model
 
 ---
 
@@ -458,7 +458,7 @@ Reader 聚合行的一致性需求明确为「一对一强关联且状态联动�
 
 ### Git 提交
 
-尚未提交（待人工确认后提交）
+已提交：与第 11 次使用合并为同一提交，commit `85eb826` — generate domain model
 
 ---
 
@@ -494,7 +494,7 @@ UML建模（领域类图）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `dbbb283` — generate domain class diagram
 
 ---
 
@@ -530,7 +530,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `62289ab` — generate architecture spec
 
 ---
 
@@ -566,7 +566,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `35bfb4b` — generate package diagram
 
 ---
 
@@ -602,7 +602,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `ffcecc4` — generate database design
 
 ---
 
@@ -638,7 +638,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工确认后提交）
+已提交：与第 16 次使用合并为同一提交，commit `ffcecc4` — generate database design
 
 ---
 
@@ -676,7 +676,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工审查后提交）
+已提交：commit `821e8d5` — generate risk analysis and review checklist
 
 ---
 
@@ -714,7 +714,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工确认后提交）
+已提交：commit `0b956ee` — fill review results for risk analysis and checklist
 
 ---
 

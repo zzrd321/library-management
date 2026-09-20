@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1692px" preserveAspectRatio="none" style="width:1303px;height:1692px;" version="1.1" viewBox="0 0 1303 1692" width="1303px" zoomAndPan="magnify"><defs><filter height="300%" id="fovj9y8klxvas" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacing" textLength="377" x="455.5" y="18.6855">图书管理系统 — 用例模型（Use Case Model）</text><!--MD5=[026fa8d3ee3d99b9663298f9a205d3bc]
+cluster 账户与办证管理--><rect fill="#FFFFFF" filter="url(#fovj9y8klxvas)" height="483" style="stroke:#000000;stroke-width:1.5;" width="273" x="327" y="274.1406"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="101.0625" x="412.9688" y="290.6738">账户与办证管理</text><!--MD5=[7fbba354abd1a70c25639a4a2a5b63a3]
+cluster 馆藏与图书管理--><rect fill="#FFFFFF" filter="url(#fovj9y8klxvas)" height="349" style="stroke:#000000;stroke-width:1.5;" width="210" x="358.5" y="1269.1406"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="101.0625" x="412.9688" y="1285.6738">馆藏与图书管理</text><!--MD5=[e0a152d92650044bcb81f0082353f355]
+cluster 读者自助服务--><rect fill="#FFFFFF" filter="url(#fovj9y8klxvas)" height="234" style="stroke:#000000;stroke-width:1.5;" width="210" x="358.5" y="781.1406"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="86.625" x="420.1875" y="797.6738">读者自助服务</text><!--MD5=[6844785c767ac31080049d2ab36eeef2]
+cluster 借还与罚款业务--><rect fill="#FFFFFF" filter="url(#fovj9y8klxvas)" height="159" style="stroke:#000000;stroke-width:1.5;" width="571.5" x="370" y="1039.1406"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="101.0625" x="605.2188" y="1055.6738">借还与罚款业务</text><ellipse cx="463.605" cy="330.3616" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="89.105" ry="20.221" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="136" x="395.605" y="334.0901">UC-001 注册读者账号</text><ellipse cx="463.669" cy="722.1744" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="83.169" ry="19.0338" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="122" x="402.669" y="725.9029">UC-002 办理借阅证</text><ellipse cx="463.669" cy="404.1744" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="83.169" ry="19.0338" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="122" x="402.669" y="407.9029">UC-003 删除借阅证</text><ellipse cx="463.6904" cy="480.0787" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="95.1904" ry="21.4381" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="150" x="388.6904" y="483.8072">UC-004 添加图书管理员</text><ellipse cx="463.6904" cy="558.0787" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="95.1904" ry="21.4381" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="150" x="388.6904" y="561.8072">UC-005 删除图书管理员</text><ellipse cx="463.5545" cy="641.1515" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="120.5545" ry="26.5109" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="206" x="360.5545" y="644.88">UC-016 维护借阅规则和罚款规则</text><ellipse cx="463.3528" cy="1333.044" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="87.8528" ry="27.9034" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="409.3528" y="1327.9679">UC-006 添加图书</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="66" x="430.3528" y="1345.5772">(标题信息)</text><ellipse cx="463.3528" cy="1574.044" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="87.8528" ry="27.9034" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="409.3528" y="1568.9679">UC-007 删除图书</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="66" x="430.3528" y="1586.5772">(标题信息)</text><ellipse cx="463.605" cy="1416.3616" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="89.105" ry="20.221" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="136" x="395.605" y="1420.0901">UC-008 添加馆藏副本</text><ellipse cx="463.605" cy="1491.3616" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="89.105" ry="20.221" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="136" x="395.605" y="1495.0901">UC-009 删除馆藏副本</text><ellipse cx="463.5069" cy="906.042" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="77.5069" ry="17.9014" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="407.3567" y="910.3566">UC-010 查询图书</text><ellipse cx="463.605" cy="979.3616" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="89.105" ry="20.221" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="136" x="395.605" y="983.0901">UC-013 查询借阅信息</text><ellipse cx="463.5069" cy="835.042" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="77.5069" ry="17.9014" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="407.3567" y="839.3566">UC-014 预约图书</text><ellipse cx="463.5069" cy="1093.042" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="77.5069" ry="17.9014" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="407.3567" y="1097.3566">UC-011 办理借书</text><ellipse cx="463.5069" cy="1164.042" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="77.5069" ry="17.9014" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108" x="407.3567" y="1168.3566">UC-012 办理还书</text><ellipse cx="836.605" cy="1162.3616" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="89.105" ry="20.221" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="136" x="768.605" y="1166.0901">UC-015 计算超期罚款</text><!--MD5=[f36b681f1568c85a1e29d94d0cd105c7]
+entity Reader--><ellipse cx="143" cy="351.6406" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="16" ry="16" style="stroke:#A80036;stroke-width:1.5;"/><path d="M143,371.6406 C147,371.6406 150,371.6406 154,367.6406 C162,367.6406 170,375.6406 170,383.6406 L170,387.6406 C170,391.6406 166,395.6406 162,395.6406 L124,395.6406 C120,395.6406 116,391.6406 116,387.6406 L116,383.6406 C116,375.6406 124,367.6406 132,367.6406 C136,371.6406 139,371.6406 143,371.6406 " fill="#FEFECE" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="114.5" y="411.6738">读者</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="57" x="114.5" y="429.2832">(Reader)</text><!--MD5=[494c489cc4328319247ec2e1625e02a3]
+entity Student--><ellipse cx="463.5" cy="44.6406" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="16" ry="16" style="stroke:#A80036;stroke-width:1.5;"/><path d="M463.5,64.6406 C467.5,64.6406 470.5,64.6406 474.5,60.6406 C482.5,60.6406 490.5,68.6406 490.5,76.6406 L490.5,80.6406 C490.5,84.6406 486.5,88.6406 482.5,88.6406 L444.5,88.6406 C440.5,88.6406 436.5,84.6406 436.5,80.6406 L436.5,76.6406 C436.5,68.6406 444.5,60.6406 452.5,60.6406 C456.5,64.6406 459.5,64.6406 463.5,64.6406 " fill="#FEFECE" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="434" y="104.6738">学生读者</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="59" x="434" y="122.2832">(Student)</text><!--MD5=[e64da02f5594507ded6bc1fdafafe102]
+entity Teacher--><ellipse cx="463.5" cy="177.6406" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="16" ry="16" style="stroke:#A80036;stroke-width:1.5;"/><path d="M463.5,197.6406 C467.5,197.6406 470.5,197.6406 474.5,193.6406 C482.5,193.6406 490.5,201.6406 490.5,209.6406 L490.5,213.6406 C490.5,217.6406 486.5,221.6406 482.5,221.6406 L444.5,221.6406 C440.5,221.6406 436.5,217.6406 436.5,213.6406 L436.5,209.6406 C436.5,201.6406 444.5,193.6406 452.5,193.6406 C456.5,197.6406 459.5,197.6406 463.5,197.6406 " fill="#FEFECE" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="432" y="237.6738">教师读者</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="63" x="432" y="255.2832">(Teacher)</text><!--MD5=[832f403081fcd74f597fd23813fa47bc]
+entity Librarian--><ellipse cx="143" cy="1315.6406" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="16" ry="16" style="stroke:#A80036;stroke-width:1.5;"/><path d="M143,1335.6406 C147,1335.6406 150,1335.6406 154,1331.6406 C162,1331.6406 170,1339.6406 170,1347.6406 L170,1351.6406 C170,1355.6406 166,1359.6406 162,1359.6406 L124,1359.6406 C120,1359.6406 116,1355.6406 116,1351.6406 L116,1347.6406 C116,1339.6406 124,1331.6406 132,1331.6406 C136,1335.6406 139,1335.6406 143,1335.6406 " fill="#FEFECE" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="108" y="1375.6738">图书管理员</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="66" x="108" y="1393.2832">(Librarian)</text><!--MD5=[f37fce11f5a574fb9ee6b16d659d5448]
+entity SystemAdmin--><ellipse cx="143" cy="885.6406" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="16" ry="16" style="stroke:#A80036;stroke-width:1.5;"/><path d="M143,905.6406 C147,905.6406 150,905.6406 154,901.6406 C162,901.6406 170,909.6406 170,917.6406 L170,921.6406 C170,925.6406 166,929.6406 162,929.6406 L124,929.6406 C120,929.6406 116,925.6406 116,921.6406 L116,917.6406 C116,909.6406 124,901.6406 132,901.6406 C136,905.6406 139,905.6406 143,905.6406 " fill="#FEFECE" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="95.5" y="945.6738">系统管理员</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="95" x="95.5" y="963.2832">(SystemAdmin)</text><ellipse cx="836.2939" cy="916.044" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="121.7939" ry="27.9034" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="84" x="794.2939" y="910.9679">分配预约副本</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156" x="758.2939" y="928.5772">«扩展点：存在有效预约»</text><ellipse cx="836.6225" cy="729.9651" fill="#FEFECE" filter="url(#fovj9y8klxvas)" rx="129.6225" ry="28.3245" style="stroke:#A80036;stroke-width:1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="84" x="794.6225" y="724.8889">预约超时释放</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="170" x="751.6225" y="742.4983">«扩展点：保留期超期未取»</text><path d="M703,793.6406 L703,852.6953 L970,852.6953 L970,803.6406 L960,793.6406 L703,793.6406 " fill="#FBFB77" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.0;"/><path d="M960,793.6406 L960,803.6406 L970,803.6406 L960,793.6406 " fill="#FBFB77" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="160.875" x="709" y="812.1357">由图书管理员代理读者经办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="709" y="828.4873">读者本人不得自行发起借阅</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="246" x="709" y="844.8389">（实验指导书要求，见 03 §7.1 对应裁决）</text><path d="M745.5,979.6406 L745.5,1022.3437 L927.375,1022.3437 L927.375,989.6406 L917.375,979.6406 L745.5,979.6406 " fill="#FBFB77" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.0;"/><path d="M917.375,979.6406 L917.375,989.6406 L927.375,989.6406 L917.375,979.6406 " fill="#FBFB77" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="160.875" x="751.5" y="998.1357">由图书管理员代理读者经办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="751.5" y="1014.4873">读者本人不得自行发起归还</text><path d="M1031,1132.6406 L1031,1158.1406 L925.61,1162.1406 L1031,1166.1406 L1031,1191.6953 A0,0 0 0 0 1031,1191.6953 L1294,1191.6953 A0,0 0 0 0 1294,1191.6953 L1294,1142.6406 L1284,1132.6406 L1031,1132.6406 A0,0 0 0 0 1031,1132.6406 " fill="#FBFB77" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.0;"/><path d="M1284,1132.6406 L1284,1142.6406 L1294,1142.6406 L1284,1132.6406 " fill="#FBFB77" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="142" x="1037" y="1151.1357">可由 UC-012 内部触发；</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="242" x="1037" y="1167.4873">也可由 Librarian / SystemAdmin 独立启动</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="195" x="1037" y="1183.8389">（查询罚款记录或手动触发结算）</text><path d="M7,467.6406 L7,510.3438 A0,0 0 0 0 7,510.3438 L279,510.3438 A0,0 0 0 0 279,510.3438 L279,477.6406 L269,467.6406 L147,467.6406 L143,432.3006 L139,467.6406 L7,467.6406 A0,0 0 0 0 7,467.6406 " fill="#FBFB77" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.0;"/><path d="M269,467.6406 L269,477.6406 L279,477.6406 L269,467.6406 " fill="#FBFB77" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="243" x="13" y="486.1357">Student 与 Teacher 为 Reader 的子类型，</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="251" x="13" y="502.4873">借阅额度与期限按读者分类确定（BR-002）</text><path d="M6,191.1406 L6,299.25 L280,299.25 L280,201.1406 L270,191.1406 L6,191.1406 " fill="#FBFB77" filter="url(#fovj9y8klxvas)" style="stroke:#A80036;stroke-width:1.0;"/><path d="M270,191.1406 L270,201.1406 L280,201.1406 L270,191.1406 " fill="#FBFB77" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="26.8125" x="12" y="209.6357">约定</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="217" x="12" y="225.9873">1. 不设游客/未注册用户参与者（A3）</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="236" x="12" y="242.3389">2. 无外部系统参与者：不实现通知网关、</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="143" x="24" y="258.6904">支付系统与统一身份认证</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="253" x="12" y="275.042">3. 读者仅可查询与操作本人数据（BR-016）</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="216" x="12" y="291.3936">4. 用例编号 UC-0XX 对应需求 FR-0XX</text><!--MD5=[f26e82bfda3c7e339b0888d1da6d5f99]
+reverse link Reader to Student--><path d="M190.98,371.3406 C220.81,361.4406 257.85,344.2906 280,316.1406 C329.01,253.8606 269.16,203.7606 319,142.1406 C348.06,106.2106 401.03,88.9906 433.85,81.4106 " fill="none" id="Reader-backto-Student" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="none" points="192.91,378.0706,171.75,377.0806,188.91,364.6506,192.91,378.0706" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[b1b47d77887fc8e2b5355d5b293ac9b6]
+reverse link Reader to Teacher--><path d="M189.92,361.5406 C216.48,348.7906 250.4,332.0806 280,316.1406 C309.18,300.4206 387.94,253.6806 431.86,227.4706 " fill="none" id="Reader-backto-Teacher" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="none" points="192.72,367.9606,171.65,370.2406,186.7,355.3206,192.72,367.9606" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[df7410a33b76e6f67c71cebfa5f97ab7]
+link Reader to UC001--><path d="M171.71,378.5306 C219.06,370.6506 317.11,354.3306 386.23,342.8306 " fill="none" id="Reader-to-UC001" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="391.57,341.9406,382.0314,339.4881,386.6392,342.7696,383.3577,347.3774,391.57,341.9406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[0eb976620c85d083a585bcffc5a917a7]
+link Reader to UC010--><path d="M171.69,388.4106 C203.56,396.0606 254.73,413.5306 280,450.1406 C321.21,509.8506 304.51,702.8806 311,775.1406 C311.95,785.6906 312.14,862.0706 319,870.1406 C334.53,888.4106 357.82,898.1406 381.14,903.1306 " fill="none" id="Reader-to-UC010" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="386.11,904.1306,378.0565,898.4613,381.2049,903.161,376.5052,906.3094,386.11,904.1306" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[68fe683c8c878d13eeca449bfcf4fb0a]
+link Reader to UC013--><path d="M171.51,388.2706 C203.45,395.8206 254.95,413.2206 280,450.1406 C295.36,472.7806 301.46,920.1306 319,941.1406 C332.46,957.2606 351.88,966.9706 372.11,972.7106 " fill="none" id="Reader-to-UC013" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="376.99,974.0206,369.3223,967.8395,372.1584,972.7341,367.2638,975.5702,376.99,974.0206" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[3130af46ef66564552eeae649092e5c9]
+link Reader to UC014--><path d="M171.78,388.6206 C203.47,396.4306 254.24,414.0406 280,450.1406 C289.99,464.1406 309.3,742.9506 319,757.1406 C339.96,787.8006 377.04,807.5106 408.26,819.4406 " fill="none" id="Reader-to-UC014" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="413.22,821.2906,406.1791,814.404,408.5337,819.5475,403.3901,821.9021,413.22,821.2906" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[0fa7e7daa43f75eb1bcd3e249432cf98]
+link Librarian to UC006--><path d="M178.09,1345.6406 C223.75,1343.6306 306.52,1340.0006 371.04,1337.1606 " fill="none" id="Librarian-to-UC006" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="376.05,1336.9406,366.8767,1333.3558,371.0552,1337.169,367.2421,1341.3475,376.05,1336.9406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[01ed20305e27b00de2702f409c8bee04]
+link Librarian to UC007--><path d="M178.29,1393.9206 C210.45,1434.7006 262.02,1492.7206 319,1528.1406 C339.04,1540.6006 362.76,1549.9906 385.09,1556.9206 " fill="none" id="Librarian-to-UC007" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="390.14,1558.4506,382.7007,1551.9964,385.358,1556.9903,380.3641,1559.6476,390.14,1558.4506" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[b187c2e12dadc736d27fc5038c4f7953]
+link Librarian to UC008--><path d="M178.09,1354.5206 C229.31,1365.6206 327.2,1386.8306 393.66,1401.2306 " fill="none" id="Librarian-to-UC008" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="398.79,1402.3406,390.8395,1396.5278,393.9031,1401.2832,389.1476,1404.3468,398.79,1402.3406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[56a46efca08295808b7495d1f9bda038]
+link Librarian to UC009--><path d="M178.27,1371.9806 C212.45,1395.7406 267.18,1431.1306 319,1453.1406 C341.92,1462.8806 367.98,1470.6806 391.55,1476.6206 " fill="none" id="Librarian-to-UC009" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="396.54,1477.8506,388.7789,1471.7872,391.6893,1476.6379,386.8386,1479.5484,396.54,1477.8506" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[02a6cce6658be28a6abd51bb0063f9eb]
+link Librarian to UC010--><path d="M176.25,1297.9806 C215.36,1235.6806 279.9,1123.6706 311,1018.1406 C315.86,1001.6406 307.69,954.1006 319,941.1406 C334.66,923.1906 357.85,913.6606 381.05,908.8006 " fill="none" id="Librarian-to-UC010" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="385.99,907.8306,376.3901,905.6302,381.0827,908.7892,377.9238,913.4818,385.99,907.8306" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[e15f195ca6b7b6b146508fa0fc0e408e]
+link Librarian to UC011--><path d="M170.3,1297.8606 C199.79,1247.4506 252.33,1170.6806 319,1128.1406 C339.49,1115.0706 364.47,1106.8806 387.81,1101.7506 " fill="none" id="Librarian-to-UC011" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="392.76,1100.7006,383.1302,1098.6349,387.8666,1101.7278,384.7737,1106.4642,392.76,1100.7006" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[2e1bea78a330b3609c0eb8c8a36c4f36]
+link Librarian to UC012--><path d="M178.09,1327.5606 C239.39,1292.3306 367.57,1218.6806 428.68,1183.5706 " fill="none" id="Librarian-to-UC012" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="433.32,1180.9106,423.5259,1181.948,428.9903,1183.4113,427.527,1188.8756,433.32,1180.9106" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[e96037f2f652635c5796a8107cc28b99]
+link Librarian to UC013--><path d="M164.27,1298.0906 C191.81,1236.2006 246.1,1129.3606 319,1059.1406 C346.3,1032.8406 383.93,1012.2906 413.8,998.6006 " fill="none" id="Librarian-to-UC013" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="418.53,996.4706,408.6813,996.5278,413.9728,998.5278,411.9728,1003.8193,418.53,996.4706" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[3ef8ba088167a026d3df9a002546a782]
+link Librarian to UC014--><path d="M162.76,1298.1206 C189.37,1228.3506 239.34,1096.3106 280,983.1406 C288.98,958.1406 299.36,888.0306 319,870.1406 C336.45,854.2506 359.9,845.2606 382.78,840.2606 " fill="none" id="Librarian-to-UC014" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="387.96,839.1906,378.3419,837.071,383.061,840.1904,379.9416,844.9095,387.96,839.1906" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[8aa5e6763a0d5a2144aa8b42c443dab4]
+link Librarian to UC015--><path d="M159.23,1396.1806 C182.18,1460.5806 232.44,1570.9906 319,1618.1406 C431.8,1679.5706 498.77,1685.7106 608,1618.1406 C768.68,1518.7406 819.6,1267.8406 832.06,1187.3806 " fill="none" id="Librarian-to-UC015" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="832.83,1182.3406,827.5368,1190.6462,832.0869,1187.2851,835.448,1191.8352,832.83,1182.3406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[618ef5c00808e6722e960c30612f7721]
+link SystemAdmin to UC002--><path d="M190.86,884.5606 C225.72,860.7006 274.72,827.9406 319,801.1406 C354.1,779.8906 395.22,757.5006 424.42,742.0006 " fill="none" id="SystemAdmin-to-UC002" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="429,739.5806,419.1734,740.2418,424.5776,741.9135,422.9059,747.3177,429,739.5806" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[1f341625a9e63c6fa0aa28815235f126]
+link SystemAdmin to UC003--><path d="M160.67,868.0606 C201.11,749.5206 302.35,456.2006 319,441.1406 C335.76,425.9806 357.92,416.8606 379.8,411.4306 " fill="none" id="SystemAdmin-to-UC003" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="384.75,410.2606,375.068,408.4553,379.8861,411.4194,376.922,416.2375,384.75,410.2606" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[d36b35142c012d6ed14ae72d9816d11b]
+link SystemAdmin to UC004--><path d="M151.6,868.0906 C167.26,783.8906 211.19,611.9906 319,519.1406 C334.42,505.8606 353.95,497.0606 373.59,491.2406 " fill="none" id="SystemAdmin-to-UC004" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="378.59,489.8306,368.8412,488.4302,373.7786,491.191,371.0178,496.1284,378.59,489.8306" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[b02f1aaab27c10327567d36e9908bef4]
+link SystemAdmin to UC005--><path d="M157.45,867.9406 C179.35,797.2506 229.51,667.7306 319,597.1406 C335.16,584.3906 355.18,575.8006 375.08,570.0106 " fill="none" id="SystemAdmin-to-UC005" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="380.14,568.6006,370.3962,567.1658,375.3238,569.944,372.5456,574.8716,380.14,568.6006" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[4e1c02a7240475be5e978e3362827ee2]
+link SystemAdmin to UC016--><path d="M169.04,867.6606 C198.15,814.9706 251.02,732.7506 319,685.1406 C333.83,674.7506 351.17,666.7706 368.58,660.6406 " fill="none" id="SystemAdmin-to-UC016" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="373.49,658.9606,363.678,658.1094,368.7625,660.5888,366.2831,665.6733,373.49,658.9606" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[1b826df6c112b632170deb3dbc32b250]
+link SystemAdmin to UC006--><path d="M158.12,966.4006 C181.13,1039.0706 233,1175.6206 319,1261.1406 C340.95,1282.9706 370.87,1299.4106 397.71,1311.0306 " fill="none" id="SystemAdmin-to-UC006" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="402.33,1313.0006,395.6144,1305.7964,397.7291,1311.0431,392.4824,1313.1578,402.33,1313.0006" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[d73165c968007b07f07bf33f5985a0a5]
+link SystemAdmin to UC007--><path d="M166.08,966.3106 C196.13,1035.1406 249.65,1164.7806 280,1280.1406 C283.55,1293.6306 309.93,1517.5506 319,1528.1406 C333.64,1545.2306 354.63,1556.0206 376.06,1562.8306 " fill="none" id="SystemAdmin-to-UC007" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="380.93,1564.3106,373.4677,1557.883,376.1428,1562.8673,371.1585,1565.5424,380.93,1564.3106" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[ec7ddd4bacc2a96fdde51022af7aa237]
+link SystemAdmin to UC008--><path d="M164.92,966.4506 C198.27,1046.0606 264.47,1208.2706 311,1349.1406 C315.19,1361.8406 309.5,1368.7306 319,1378.1406 C334.09,1393.0806 354.33,1402.3406 374.85,1408.0206 " fill="none" id="SystemAdmin-to-UC008" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="379.79,1409.3206,372.1223,1403.1395,374.9584,1408.0341,370.0638,1410.8702,379.79,1409.3206" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[8bc37f6755bc10319aa81b65c278cd9b]
+link SystemAdmin to UC009--><path d="M163.91,966.2906 C191.67,1035.6406 242.76,1166.4606 280,1280.1406 C295.81,1328.4106 300.88,1340.3606 311,1390.1406 C313.81,1403.9706 309.7,1442.5206 319,1453.1406 C332.91,1469.0306 352.61,1478.6406 372.98,1484.3606 " fill="none" id="SystemAdmin-to-UC009" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="377.89,1485.6606,370.2052,1479.5008,373.0548,1484.3875,368.1681,1487.2371,377.89,1485.6606" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[a5efa954895336591284ca03252dd397]
+link SystemAdmin to UC010--><path d="M190.64,908.3106 C224.05,902.8506 270.16,897.0606 311,898.1406 C334.5,898.7606 360.03,899.9206 383.31,901.1706 " fill="none" id="SystemAdmin-to-UC010" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="388.56,901.4506,379.7901,896.9687,383.5674,901.1796,379.3564,904.9569,388.56,901.4506" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[407af5f242c284bbcfa0f03f45017065]
+link SystemAdmin to UC011--><path d="M190.71,943.5106 C225.91,963.3206 275.4,991.0806 319,1015.1406 C355.88,1035.4906 398.28,1058.4906 427.37,1074.2106 " fill="none" id="SystemAdmin-to-UC011" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="431.93,1076.6706,425.9052,1068.8795,427.5286,1074.2984,422.1096,1075.9218,431.93,1076.6706" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[f7af4950dc9667f7379595d767023776]
+link SystemAdmin to UC012--><path d="M171.91,966.3306 C201.99,1014.8306 254.37,1087.4306 319,1128.1406 C339.9,1141.3006 365.34,1149.6606 388.97,1154.9606 " fill="none" id="SystemAdmin-to-UC012" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="393.98,1156.0406,386.0295,1150.2278,389.0931,1154.9832,384.3376,1158.0468,393.98,1156.0406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[bacf9ae71bba5ee0e1698b100ff5af91]
+link SystemAdmin to UC013--><path d="M190.69,921.6806 C224.32,925.3506 270.69,931.2006 311,939.1406 C313.36,939.6106 359.55,951.8206 400.31,962.6306 " fill="none" id="SystemAdmin-to-UC013" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="405.25,963.9406,397.5777,957.7652,400.4174,962.6576,395.5249,965.4973,405.25,963.9406" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[1fc94bc6ac6a573cb62669f72e144323]
+link SystemAdmin to UC014--><path d="M190.78,904.1006 C223.99,894.9306 269.65,882.5006 310,872.1406 C340.68,864.2606 374.95,855.9106 403.21,849.1306 " fill="none" id="SystemAdmin-to-UC014" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="408.42,847.8906,398.733,846.1122,403.5594,849.0629,400.6087,853.8892,408.42,847.8906" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[3ce142b9e4414cd201df175a44dc0d76]
+link SystemAdmin to UC015--><path d="M158.06,966.4006 C180.06,1033.0806 229.63,1149.4206 319,1199.1406 C472.74,1284.6706 693.26,1217.8106 788.61,1181.5706 " fill="none" id="SystemAdmin-to-UC015" style="stroke:#A80036;stroke-width:1.0;"/><polygon fill="#A80036" points="793.34,1179.7606,783.5045,1179.2479,788.6714,1181.5507,786.3686,1186.7177,793.34,1179.7606" style="stroke:#A80036;stroke-width:1.0;"/><!--MD5=[39534c35ad8e0c8cf0e1cac6ea86bb1c]
+link UC012 to UC015--><path d="M541.37,1163.7306 C599.69,1163.4106 680.13,1162.9806 742.14,1162.6406 " fill="none" id="UC012-to-UC015" style="stroke:#A80036;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#A80036" points="747.33,1162.6206,738.3073,1158.6721,742.3301,1162.6492,738.353,1166.672,747.33,1162.6206" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="55" x="617" y="1159.6357">«include»</text><!--MD5=[fe7916e55171efb03298751728589ed5]
+reverse link UC012 to UCEXT1--><path d="M545.43,1160.3706 C568.6,1155.3306 591.91,1145.7506 608,1128.1406 C623.48,1111.2006 607.03,1098.2606 616,1077.1406 C641.05,1018.1506 651.16,999.8306 703,962.1406 C717.77,951.4006 735.26,943.0106 752.61,936.5006 " fill="none" id="UC012-backto-UCEXT1" style="stroke:#A80036;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#A80036" points="540.49,1161.3806,550.1093,1163.4947,545.3884,1160.378,548.5051,1155.6572,540.49,1161.3806" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53" x="618" y="983.6357">«extend»</text><!--MD5=[97cb5f74fa207c23fba047bddbe64c1b]
+reverse link UC014 to UCEXT2--><path d="M518.56,819.8406 C581.11,802.1406 684.68,772.8306 756.31,752.5506 " fill="none" id="UC014-backto-UCEXT2" style="stroke:#A80036;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#A80036" points="513.38,821.3006,523.1277,822.7087,518.1924,819.944,520.9571,815.0088,513.38,821.3006" style="stroke:#A80036;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53" x="618" y="773.6357">«extend»</text><!--MD5=[293cd0cae6dca3721660762413961a5d]
+link UC011 to GMN63--><path d="M513.22,1079.2706 C545.35,1067.5206 585.5,1047.3306 608,1015.1406 C621.9,995.2506 605.34,982.9306 616,961.1406 C640.59,910.8806 656.02,900.5406 703,870.1406 C713.14,863.5806 724.32,857.7906 735.75,852.7306 " fill="none" id="UC011-GMN63" style="stroke:#A80036;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><!--MD5=[a03a9264310e78505f810728d84ea5b1]
+link UC012 to GMN66--><path d="M527.37,1153.8006 C553.13,1148.2006 582.75,1139.9306 608,1128.1406 C655.28,1106.0606 657.72,1085.0906 703,1059.1406 C727.07,1045.3406 755.05,1032.6506 779.08,1022.6806 " fill="none" id="UC012-GMN66" style="stroke:#A80036;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><!--MD5=[9cc99a38d5f6dee423c90144a5845173]
+@startuml
+' 用例图：图书管理系统
+' 对应文档：specs/03-use-cases.md（用例规格）
+' 上游需求：specs/02-requirements.md（FR-001 ~ FR-016）
+' 约束：specs/constitution.md（UML-as-Spec，文本化图定义）
+
+title 图书管理系统 — 用例模型（Use Case Model）
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam actor {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+}
+
+' ==================== 参与者 ====================
+
+actor "读者\n(Reader)" as Reader
+actor "学生读者\n(Student)" as Student
+actor "教师读者\n(Teacher)" as Teacher
+actor "图书管理员\n(Librarian)" as Librarian
+actor "系统管理员\n(SystemAdmin)" as SystemAdmin
+
+' 参与者泛化关系
+Reader <|- - Student
+Reader <|- - Teacher
+
+' ==================== 用例 ====================
+
+package "账户与办证管理" {
+  usecase "UC-001 注册读者账号" as UC001
+  usecase "UC-002 办理借阅证" as UC002
+  usecase "UC-003 删除借阅证" as UC003
+  usecase "UC-004 添加图书管理员" as UC004
+  usecase "UC-005 删除图书管理员" as UC005
+  usecase "UC-016 维护借阅规则和罚款规则" as UC016
+}
+
+package "馆藏与图书管理" {
+  usecase "UC-006 添加图书\n(标题信息)" as UC006
+  usecase "UC-007 删除图书\n(标题信息)" as UC007
+  usecase "UC-008 添加馆藏副本" as UC008
+  usecase "UC-009 删除馆藏副本" as UC009
+}
+
+package "读者自助服务" {
+  usecase "UC-010 查询图书" as UC010
+  usecase "UC-013 查询借阅信息" as UC013
+  usecase "UC-014 预约图书" as UC014
+}
+
+package "借还与罚款业务" {
+  usecase "UC-011 办理借书" as UC011
+  usecase "UC-012 办理还书" as UC012
+  usecase "UC-015 计算超期罚款" as UC015
+}
+
+' 扩展用例（扩展点）
+usecase "分配预约副本\n«扩展点：存在有效预约»" as UCEXT1
+usecase "预约超时释放\n«扩展点：保留期超期未取»" as UCEXT2
+
+' ==================== 参与者与用例的关联 ====================
+
+' 读者（含学生读者、教师读者子类型）
+Reader - -> UC001
+Reader - -> UC010
+Reader - -> UC013
+Reader - -> UC014
+
+' 图书管理员
+Librarian - -> UC006
+Librarian - -> UC007
+Librarian - -> UC008
+Librarian - -> UC009
+Librarian - -> UC010
+Librarian - -> UC011
+Librarian - -> UC012
+Librarian - -> UC013
+Librarian - -> UC014
+Librarian - -> UC015
+
+' 系统管理员
+SystemAdmin - -> UC002
+SystemAdmin - -> UC003
+SystemAdmin - -> UC004
+SystemAdmin - -> UC005
+SystemAdmin - -> UC016
+SystemAdmin - -> UC006
+SystemAdmin - -> UC007
+SystemAdmin - -> UC008
+SystemAdmin - -> UC009
+SystemAdmin - -> UC010
+SystemAdmin - -> UC011
+SystemAdmin - -> UC012
+SystemAdmin - -> UC013
+SystemAdmin - -> UC014
+SystemAdmin - -> UC015
+
+' ==================== 用例间关系 ====================
+
+' include：办理还书必须调用计算超期罚款
+UC012 ..> UC015 : <<include>>
+
+' extend：仅当存在有效预约时才分配（BR-009、BR-010）
+UC012 <.. UCEXT1 : <<extend>>
+
+' extend：仅当保留期超期未取时才取消并释放（BR-010）
+UC014 <.. UCEXT2 : <<extend>>
+
+' ==================== 说明 ====================
+
+note right of UC011
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起借阅
+  （实验指导书要求，见 03 §7.1 对应裁决）
+end note
+
+note right of UC012
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起归还
+end note
+
+note right of UC015
+  可由 UC-012 内部触发；
+  也可由 Librarian / SystemAdmin 独立启动
+  （查询罚款记录或手动触发结算）
+end note
+
+note bottom of Reader
+  Student 与 Teacher 为 Reader 的子类型，
+  借阅额度与期限按读者分类确定（BR-002）
+end note
+
+note as N1
+  **约定**
+  1. 不设游客/未注册用户参与者（A3）
+  2. 无外部系统参与者：不实现通知网关、
+     支付系统与统一身份认证
+  3. 读者仅可查询与操作本人数据（BR-016）
+  4. 用例编号 UC-0XX 对应需求 FR-0XX
+end note
+
+@enduml
+
+@startuml
+
+title 图书管理系统 — 用例模型（Use Case Model）
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam actor {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+}
+
+
+actor "读者\n(Reader)" as Reader
+actor "学生读者\n(Student)" as Student
+actor "教师读者\n(Teacher)" as Teacher
+actor "图书管理员\n(Librarian)" as Librarian
+actor "系统管理员\n(SystemAdmin)" as SystemAdmin
+
+Reader <|- - Student
+Reader <|- - Teacher
+
+
+package "账户与办证管理" {
+  usecase "UC-001 注册读者账号" as UC001
+  usecase "UC-002 办理借阅证" as UC002
+  usecase "UC-003 删除借阅证" as UC003
+  usecase "UC-004 添加图书管理员" as UC004
+  usecase "UC-005 删除图书管理员" as UC005
+  usecase "UC-016 维护借阅规则和罚款规则" as UC016
+}
+
+package "馆藏与图书管理" {
+  usecase "UC-006 添加图书\n(标题信息)" as UC006
+  usecase "UC-007 删除图书\n(标题信息)" as UC007
+  usecase "UC-008 添加馆藏副本" as UC008
+  usecase "UC-009 删除馆藏副本" as UC009
+}
+
+package "读者自助服务" {
+  usecase "UC-010 查询图书" as UC010
+  usecase "UC-013 查询借阅信息" as UC013
+  usecase "UC-014 预约图书" as UC014
+}
+
+package "借还与罚款业务" {
+  usecase "UC-011 办理借书" as UC011
+  usecase "UC-012 办理还书" as UC012
+  usecase "UC-015 计算超期罚款" as UC015
+}
+
+usecase "分配预约副本\n«扩展点：存在有效预约»" as UCEXT1
+usecase "预约超时释放\n«扩展点：保留期超期未取»" as UCEXT2
+
+
+Reader - -> UC001
+Reader - -> UC010
+Reader - -> UC013
+Reader - -> UC014
+
+Librarian - -> UC006
+Librarian - -> UC007
+Librarian - -> UC008
+Librarian - -> UC009
+Librarian - -> UC010
+Librarian - -> UC011
+Librarian - -> UC012
+Librarian - -> UC013
+Librarian - -> UC014
+Librarian - -> UC015
+
+SystemAdmin - -> UC002
+SystemAdmin - -> UC003
+SystemAdmin - -> UC004
+SystemAdmin - -> UC005
+SystemAdmin - -> UC016
+SystemAdmin - -> UC006
+SystemAdmin - -> UC007
+SystemAdmin - -> UC008
+SystemAdmin - -> UC009
+SystemAdmin - -> UC010
+SystemAdmin - -> UC011
+SystemAdmin - -> UC012
+SystemAdmin - -> UC013
+SystemAdmin - -> UC014
+SystemAdmin - -> UC015
+
+
+UC012 ..> UC015 : <<include>>
+
+UC012 <.. UCEXT1 : <<extend>>
+
+UC014 <.. UCEXT2 : <<extend>>
+
+
+note right of UC011
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起借阅
+  （实验指导书要求，见 03 §7.1 对应裁决）
+end note
+
+note right of UC012
+  **由图书管理员代理读者经办**
+  读者本人不得自行发起归还
+end note
+
+note right of UC015
+  可由 UC-012 内部触发；
+  也可由 Librarian / SystemAdmin 独立启动
+  （查询罚款记录或手动触发结算）
+end note
+
+note bottom of Reader
+  Student 与 Teacher 为 Reader 的子类型，
+  借阅额度与期限按读者分类确定（BR-002）
+end note
+
+note as N1
+  **约定**
+  1. 不设游客/未注册用户参与者（A3）
+  2. 无外部系统参与者：不实现通知网关、
+     支付系统与统一身份认证
+  3. 读者仅可查询与操作本人数据（BR-016）
+  4. 用例编号 UC-0XX 对应需求 FR-0XX
+end note
+
+@enduml
+
+PlantUML version 1.2021.00(Sun Jan 10 18:25:05 CST 2021)
+(MIT source distribution)
+Java Runtime: Java(TM) SE Runtime Environment
+JVM: Java HotSpot(TM) 64-Bit Server VM
+Default Encoding: UTF-8
+Language: zh
+Country: CN
+--></g></svg>

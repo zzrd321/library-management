@@ -718,12 +718,48 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 20 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+架构设计（基线化）
+
+### 输入 Prompt 摘要
+
+执行 `git add specs`、`git commit -m "baseline experiment 1 architecture specs"`、`git tag experiment1-specs-baseline-v1`，将当前 specs 冻结为基线。
+
+### Agent 修改文件
+
+- specs/（仅执行暂存、提交与打标签，未修改文件内容）
+
+### 输出摘要
+
+工作区无待提交内容（此前已全部入库），故 commit 未产生新提交；标签 `experiment1-specs-baseline-v1` 创建成功，指向当前 HEAD（`43352ac`）。基线包含：项目简介、澄清问题与裁决、章程、需求规格、用例文本、用例图、领域模型、领域类图、架构说明、包图、数据库设计、风险分析、审查清单、AI 使用日志，以及三张 PlantUML 渲染产物。
+
+### 人工审查结果
+
+人类确认基线内容与命名（`experiment1-specs-baseline-v1`，与 K30 裁决一致）。
+
+### 测试结果
+
+未执行（本阶段无代码产出）
+
+### Git 提交
+
+无新提交（工作区已干净）；tag：`experiment1-specs-baseline-v1` → `43352ac`
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 19 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（6） |
+| 累计使用次数 | 20 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（6）、基线化（1） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

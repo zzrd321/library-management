@@ -1078,12 +1078,84 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 30 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+实现规划（任务分解）
+
+### 输入 Prompt 摘要
+
+根据所有 specs 生成 `specs/16-tasks.md`：任务粒度适合编码 Agent 一次完成；每个任务含任务编号/任务目标/输入规格/允许修改文件/不允许修改文件/实现要求/验收标准/建议测试；顺序为初始化项目结构→领域实体→Repository→借阅规则策略→罚款规则策略→读者与借阅证管理→图书标题与馆藏管理→借书→还书→预约→查询→管理员权限→完善测试；明确要求实现阶段不得修改 baseline specs；只修改 16 文件。
+
+### Agent 修改文件
+
+- specs/16-tasks.md（新建实现任务分解，T-01~T-13，未写 src 代码）
+
+### 输出摘要
+
+生成实现任务分解文档（v1），共 13 个任务（T-01~T-13）覆盖项目骨架、领域实体、Repository、借阅/罚款策略、读者与借阅证、标题与馆藏、借书、还书、预约、查询、管理员权限、测试完善。每个任务含 8 项要求，并标注前置依赖、关联用例与业务规则。明确「基线规格（specs/** 与 constitution.md）实现阶段禁止修改」，并引用 15-test-plan 的 TC-001~TC-018 作为建议测试，删除类接口（FR-003/005/007/009）标注本迭代不实现、测试待后续补充。
+
+### 人工审查结果
+
+第 30 次产物（16 任务分解）已按人工审查意见修订，详见下方「第 31 次使用」。修订要点：拆分原 T-02 为 T-02a/b/c 并顺延依赖；修正 T-09/T-10 依赖关系（方案 B，还书仅调用预约分配的 allocate/release_expired）；补充 T-11 范围说明（手动结算归入 T-12）、T-13 并发测试细节。
+
+### 测试结果
+
+未执行（任务分解文档，无代码产出）
+
+### Git 提交
+
+已与第 31 次修订合并提交（见下方第 31 次条目）。
+
+---
+
+## 第 31 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+实现规划（任务分解修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/16-tasks.md`：①拆分原 T-02 为 T-02a（领域值对象与枚举）、T-02b（领域实体与状态机）、T-02c（工厂与 Repository 抽象接口），各含 8 项要素并明确依赖链 T-01→T-02a→T-02b→T-02c→后续；后续任务编号保持（T-03~T-13）；②修正 T-09/T-10 依赖（方案 B）：T-09 前置依赖含 T-10 且注明其 allocate/release_expired 须先完成，T-09 允许修改文件删除 reservation_queue.py 改为「不修改、仅调用」，T-10 保留该文件；③补充 T-13 并发测试细节（独立临时文件库、check_same_thread=False、poolclass=StaticPool、threading/asyncio 双 POST /loans）；④补充 T-11 范围说明（list_loans/list_unpaid 查询，POST /fines/calculate 手动结算归入 T-12）；⑤更新任务总览表。约束：只修改 16 文件、不写 src 代码。
+
+### Agent 修改文件
+
+- specs/16-tasks.md（按审查意见修订，未写 src 代码）
+
+### 输出摘要
+
+任务分解修订完成（v2）。原 T-02 拆分为 T-02a/b/c 三个任务，分别落地值对象与枚举、领域实体与状态机、工厂与 Repository 抽象接口，依赖链串接；T-09 与 T-10 采用方案 B 解耦（还书仅调用预约分配的 allocate/release_expired，不再修改该文件）；T-11 明确查询范围并将手动结算移出至 T-12，T-12 同步承接 FineService.calculate 手动结算实现；T-13 补充并发测试具体工程细节（独立于 :memory: 的临时文件库、StaticPool、多线程/协程验证 201 vs 409）；任务总览表相应更新为 15 个任务（T-01、T-02a/b/c、T-03~T-13）。
+
+### 人工审查结果
+
+本条目为对第 30 次生成产物（16 任务分解）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+
+### 测试结果
+
+未执行（任务分解文档，无代码产出）
+
+### Git 提交
+
+已提交：与第 30 次合并同一提交。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 29 |
+| 累计使用次数 | 31 |
 | 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/19-ai-usage-log.md` |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。 |
 | 代码与测试 | 测试计划已生成（`specs/15-test-plan.md`），尚未进入编码实现与测试执行阶段 |

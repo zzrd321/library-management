@@ -1006,12 +1006,84 @@ API 规格修订完成。新增罚款查询/结算接口（权限 LIBRARIAN/SYST
 
 ---
 
+## 第 28 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+测试设计（测试计划）
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/09-design-model.md`、`specs/14-api-spec.md` 生成 `specs/15-test-plan.md`：每个用例编号 TC-001…；每个用例含测试目标、前置条件、输入、操作步骤、预期结果；至少覆盖 14 个场景（注册读者成功、办证成功、借书证无效借书失败、借书成功、超额借书失败、超期借书失败、不可借借书失败、还书成功、归还非本馆失败、超期还书生成罚款、查询借阅成功、预约成功、重复预约失败、普通读者越权）；说明哪些为单元测试、哪些为集成测试。约束：只修改 15 文件、不写 src 代码。
+
+### Agent 修改文件
+
+- specs/15-test-plan.md（生成，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成测试计划（约 230 行）。含测试策略（单元=领域/领域服务+mock Repository；集成=跨层+SQLite，验证事务 BR-015/HTTP 状态码）、环境与 Clock 注入约定；14 个用例 TC-001~TC-014，均含目标/前置/输入/步骤/预期，并标注 HTTP 码与错误码（CARD_NOT_ACTIVE、BORROW_LIMIT_EXCEEDED、OVERDUE_LOAN_EXISTS、ITEM_NOT_AVAILABLE、RESERVATION_NOT_ALLOWED、PERMISSION_DENIED、AMBIGUOUS_IDENTITY 等）；类型汇总认定单元测试 8 项（TC-001/002/003/005/006/007/010/013）、集成测试 6 项（TC-004/008/009/011/012/014）；附追溯矩阵与删除类接口后续补充说明。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（测试计划文档，无代码产出）
+
+### Git 提交
+
+已提交：与第 29 次修订合并同一提交。
+
+---
+
+## 第 29 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+测试设计（测试计划修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/15-test-plan.md`：①新增 TC-015（罚款独立查询与结算，FR-015/UC-015，集成测试，覆盖 GET /fines 与 POST /fines/calculate，含 403 与 500 RULE_NOT_CONFIGURED 回滚）；②新增 TC-016（并发借阅同一副本仅一个成功，FR-011/BR-015/NFR-004，集成并发，409 CONCURRENCY_CONFLICT）；③新增 TC-017（到书分配 FIFO，UC-012/BR-009/BR-010，队首 READY、副本 RESERVED、expire_at=ready_at+3天）；④新增 TC-018（保留期超时释放，BR-010，READY 超时→CANCELLED 释放给下一位）；⑤修正 TC-009 措辞（记录不存在或已 RETURNED→404「借阅记录不存在或已归还」）；⑥更新 §3 汇总表（单元 8 / 集成 10）、§4 追溯矩阵、§5（删除已升格的并发与预约分配条目）。约束：只修改 15 文件、不写 src 代码。
+
+### Agent 修改文件
+
+- specs/15-test-plan.md（按审查意见修订，未写 src 代码）
+
+### 输出摘要
+
+测试计划修订完成（v2）。新增 TC-015~TC-018 四个集成测试用例，分别覆盖罚款查询/结算与权限/规则缺失、并发借书互斥、预约 FIFO 到书分配、保留期超时释放；TC-009 前置与预期改为「记录不存在或已 RETURNED→404 借阅记录不存在或已归还」；§3 汇总认定单元测试 8 项、集成测试 10 项；§4 追溯矩阵补充 TC-015~018 行；§5 删除已升格的并发与预约分配说明，保留删除类接口补充项。
+
+### 人工审查结果
+
+本条目为对第 28 次生成产物（15 测试计划）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+
+### 测试结果
+
+未执行（测试计划文档，无代码产出）
+
+### Git 提交
+
+已提交：与第 28 次合并同一提交。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 27 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、基线化（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/19-ai-usage-log.md` |
+| 累计使用次数 | 29 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/19-ai-usage-log.md` |
 | 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。 |
-| 代码与测试 | 尚未进入编码实现与测试生成阶段 |
+| 代码与测试 | 测试计划已生成（`specs/15-test-plan.md`），尚未进入编码实现与测试执行阶段 |

@@ -898,12 +898,84 @@ UML 建模（顺序图修订）
 
 ---
 
+## 第 25 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML 建模（顺序图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/03-use-cases.md` 与 `specs/09-design-model.md` 生成预约图书用例（UC-014）的 PlantUML 顺序图，写入 `specs/12-sequence-reserve-book.puml`：参与对象至少包含 ReaderController、ReservationService、ReaderRepository、BookTitleRepository、ReservationRepository、Reader、BookTitle、Reservation；表达正常预约流程、读者不存在异常、标题不存在异常、重复预约异常、预约排队顺序。
+
+### Agent 修改文件
+
+- specs/12-sequence-reserve-book.puml（生成，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成预约顺序图（约 95 行）。参与对象覆盖要求的 8 个类/仓储，并额外引入 `ReservationQueue` 领域服务表达 FIFO 排队与前置校验。以 `alt/else` 表达分支：①读者不存在（`EntityNotFoundError`）；②标题不存在（`EntityNotFoundError`）；③借阅证非 ACTIVE（`CardNotActiveError`，BR-012）；④`ReservationQueue.enqueue` 内三处 `ReservationNotAllowed`——存在可借副本（BR-008）、已达上限 3（BR-011）、重复有效预约（Q6，重复预约异常）。正常流程通过 `queue_position = len(reservations) + 1` 表达 FIFO 排队顺序（按 `created_at` 升序），并标注 BR-015 单事务边界与归还时 `allocate` 按位次匹配的语义。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（UML 模型，无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后入库）
+
+---
+
+## 第 26 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+接口设计（API 规格）
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/09-design-model.md`、`specs/13-database-design.md` 生成 `specs/14-api-spec.md`：采用 REST API 格式；每个接口含方法/路径、请求参数、响应结果、权限要求、成功场景、失败场景；必须覆盖注册读者、办理借阅证、查询图书、办理借书、办理还书、查询借阅信息、预约图书、添加图书标题、添加馆藏副本、维护规则；并附应用服务方法签名与追溯矩阵。
+
+### Agent 修改文件
+
+- specs/14-api-spec.md（生成，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成 REST API 规格（约 360 行）。以 FastAPI/REST 形态给出 10 个接口：通用约定（Base URL、X-User-Id/X-Librarian-Id/X-Admin-Id 鉴权头、统一错误响应体、金额以元对外/分存储、枚举取值表、模块路由前缀）；逐接口列方法/路径、权限、请求参数、响应样例、成功场景、失败场景（含 HTTP 码与错误码，覆盖权限不足、不存在、业务规则冲突、并发冲突、规则缺失回滚）；末尾附应用服务方法签名映射表与需求—规则追溯矩阵。借还明确由 LIBRARIAN/SYSTEM_ADMIN 代理经办（§7.1 裁决）、罚款仅 UNPAID（Q7）、规则仅对未来生效（Q11）。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+未执行（接口规格文档，无代码产出）
+
+### Git 提交
+
+尚未提交（待人工审查后入库）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 24 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（9）、架构设计（6）、详细设计（1）、基线化（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/19-ai-usage-log.md` |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项——FineRule 命名错误、缺 ReservationQueue、缺 title_id 来源、LoanRepo 重复调用、FineRec 缺生命周期） |
+| 累计使用次数 | 26 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、基线化（1） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/19-ai-usage-log.md` |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。本次（14 API 规格）尚未审查，待计入。 |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

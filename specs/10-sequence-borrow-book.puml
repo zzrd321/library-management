@@ -1,0 +1,123 @@
+@startuml
+title 办理借书用例顺序图（UC-011）
+
+actor Librarian
+
+participant "LibrarianController" as Ctrl
+participant "CirculationService" as Svc
+participant "ReaderRepository" as RRepo
+participant "BorrowCardRepository" as CRepo
+participant "LibraryItemRepository" as IRepo
+participant "LoanRepository" as LRepo
+participant "BorrowPolicyRepository" as PolRepo
+participant "BorrowPolicy" as Pol
+participant "Reader" as R
+participant "BorrowCard" as C
+participant "LibraryItem" as I
+participant "Loan" as L
+
+Librarian -> Ctrl: POST /loans (operator, reader_id, barcode)
+activate Ctrl
+Ctrl -> Svc: borrow_book(operator, reader_id, barcode)
+activate Svc
+note over Svc: 事务边界：整段逻辑成功才提交，任一步失败回滚（BR-015）
+
+' === 权限校验 ===
+Svc -> Svc: require_role(LIBRARIAN, SYSTEM_ADMIN)
+
+' === 加载聚合与规则 ===
+Svc -> RRepo: get_by_id(reader_id)
+activate RRepo
+RRepo --> Svc: Reader
+deactivate RRepo
+
+Svc -> CRepo: find_active_by_reader(reader_id)
+activate CRepo
+CRepo --> Svc: BorrowCard
+deactivate CRepo
+
+Svc -> IRepo: get_by_barcode(barcode)
+activate IRepo
+IRepo --> Svc: LibraryItem
+deactivate IRepo
+
+Svc -> LRepo: find_active_by_reader(reader_id)
+activate LRepo
+LRepo --> Svc: List<Loan>
+deactivate LRepo
+
+Svc -> PolRepo: get_by_category(reader.category)
+PolRepo --> Svc: BorrowPolicy
+
+' === 资格与状态校验（顺序：借阅证 → 额度 → 超期 → 副本可用） ===
+Svc -> C: is_borrowable()
+activate C
+C --> Svc: borrowable
+deactivate C
+
+Svc -> R: current_loan_count(loans)
+activate R
+R --> Svc: count
+deactivate R
+
+Svc -> Pol: within_limit(count)
+activate Pol
+Pol --> Svc: withinLimit
+deactivate Pol
+
+Svc -> R: has_overdue(loans, today)
+activate R
+R --> Svc: overdue
+deactivate R
+
+Svc -> I: is_available()
+activate I
+I --> Svc: available
+deactivate I
+
+' === 分支：异常 / 正常 ===
+alt 借阅证无效（borrowable == false）
+    Svc --> Ctrl: throw CardNotActiveError
+    Ctrl --> Librarian: 409 BUSINESS_RULE_VIOLATION（借阅证状态异常）
+else 超过借阅数量（withinLimit == false）
+    Svc --> Ctrl: throw BorrowLimitExceeded
+    Ctrl --> Librarian: 409 BUSINESS_RULE_VIOLATION（已达借阅额度上限）
+else 存在超期未还（overdue == true）
+    Svc --> Ctrl: throw OverdueLoanExists
+    Ctrl --> Librarian: 409 BUSINESS_RULE_VIOLATION（存在超期未还）
+else 图书不可借（available == false）
+    Svc --> Ctrl: throw ItemNotAvailable
+    Ctrl --> Librarian: 409 BUSINESS_RULE_VIOLATION（副本不可借）
+else 校验通过（正常流程）
+    Svc -> Pol: due_date_from(today)
+    activate Pol
+    Pol --> Svc: due_date
+    deactivate Pol
+    Svc -> L: create(reader, item, policy, due_date, operator_id, operator_role)
+    activate L
+    L --> Svc: Loan(含经办人信息)
+    deactivate L
+    Svc -> I: mark_borrowed()
+    activate I
+    I --> Svc: affected_rows (status = BORROWED)
+    deactivate I
+    alt 并发冲突（mark_borrowed 影响行数 == 0）
+        Svc --> Ctrl: throw ConcurrencyConflictError
+        Ctrl --> Librarian: 409 CONCURRENCY_CONFLICT（副本已被并发借出）
+    else 状态更新成功
+        Svc -> LRepo: save(loan)
+        activate LRepo
+        LRepo --> Svc: ok
+        deactivate LRepo
+        Svc -> IRepo: save(item)
+        activate IRepo
+        IRepo --> Svc: ok
+        deactivate IRepo
+        Svc --> Ctrl: LoanView(due_date, operator_id)
+        Ctrl --> Librarian: 200 OK（借阅成功）
+    end
+end
+
+deactivate Svc
+deactivate Ctrl
+@enduml

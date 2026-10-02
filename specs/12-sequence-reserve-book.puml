@@ -1,0 +1,108 @@
+@startuml
+title 预约图书用例顺序图（UC-014）
+' 来源：specs/03-use-cases.md（UC-014） + specs/09-design-model.md（§3.3）
+' 参与对象至少包含：ReaderController、ReservationService、ReaderRepository、
+'                 BookTitleRepository、ReservationRepository、Reader、BookTitle、Reservation
+' 额外引入 BorrowCardRepository/BorrowCard（借阅证校验，BR-012）与
+' ReservationQueue 领域服务（FIFO 排队与前置校验，BR-008、BR-009、BR-011、Q6）。
+
+actor Reader
+
+participant "ReaderController" as Ctrl
+participant "ReservationService" as ResSvc
+participant "ReaderRepository" as ReaderRepo
+participant "BookTitleRepository" as TitleRepo
+participant "ReservationRepository" as ResRepo
+participant "BorrowCardRepository" as CardRepo
+participant "Reader" as Reader
+participant "BookTitle" as Title
+participant "BorrowCard" as Card
+participant "Reservation" as Res
+participant "ReservationQueue" as ResQ
+
+== 入口与权限校验 ==
+Reader -> Ctrl: POST /reservations\nReserveRequest{title_id}（读者本人，operator_role = READER）
+activate Ctrl
+Ctrl -> ResSvc: create_reservation(operator_id, operator_role, reader_id, title_id)
+activate ResSvc
+note over ResSvc: 事务边界：加载 → 校验 → 创建 Reservation → 保存 → 提交；任一步失败回滚（BR-015）
+ResSvc -> ResSvc: require_role(READER, LIBRARIAN, SYSTEM_ADMIN)\nREADER 校验 reader_id == operator_id（BR-016，越权 → PermissionDeniedError）
+
+== 加载读者与标题（异常分支）==
+ResSvc -> ReaderRepo: get_by_id(reader_id)
+ReaderRepo --> ResSvc: Reader | None
+
+alt Reader 为 None（读者不存在异常）
+    ResSvc --> Ctrl: EntityNotFoundError(NOT_FOUND, "读者不存在")
+    Ctrl --> Reader: 404 读者不存在
+else Reader 存在
+    ResSvc -> TitleRepo: get_by_id(title_id)
+    TitleRepo --> ResSvc: BookTitle | None
+
+    alt BookTitle 为 None（标题不存在异常）
+        ResSvc --> Ctrl: EntityNotFoundError(NOT_FOUND, "标题不存在")
+        Ctrl --> Reader: 404 标题不存在
+    else 标题存在
+        == 借阅证状态校验（BR-012）==
+        ResSvc -> CardRepo: find_active_by_reader(reader_id)
+        activate CardRepo
+        CardRepo --> ResSvc: BorrowCard
+        deactivate CardRepo
+        ResSvc -> Card: is_borrowable()
+        activate Card
+        Card --> ResSvc: bool
+        deactivate Card
+
+        alt 借阅证非 ACTIVE（挂失/冻结/注销）
+            ResSvc --> Ctrl: CardNotActiveError("借阅证状态异常")
+            Ctrl --> Reader: 409 借阅证状态异常
+        else 借阅证有效
+            == 前置校验与排队（BR-008、BR-011、Q6）==
+            ResSvc -> ResQ: enqueue(title, reader, now)
+            activate ResQ
+            ResQ -> Title: active_reservations()\n（通过 BookTitle 聚合根获取既有有效预约）
+            Title --> ResQ: List<Reservation>
+
+            alt 标题下存在 AVAILABLE 副本（BR-008）
+                ResQ --> ResSvc: ReservationNotAllowed("存在可借副本，请直接借阅")
+            else 有效预约数已达上限 3（BR-011）
+                ResQ --> ResSvc: ReservationNotAllowed("有效预约数已达上限 3")
+            else 该读者对该标题重复有效预约（Q6，重复预约异常）
+                ResQ --> ResSvc: ReservationNotAllowed("重复预约")
+            else 校验通过
+                == 创建预约（FIFO 以 created_at 定序）==
+                ResQ -> Res: create(WAITING, created_at=now)
+                activate Res
+                Res --> ResQ: Reservation（聚合根，仅含 created_at）
+                deactivate Res
+                ResQ --> ResSvc: Reservation
+            end
+            deactivate ResQ
+
+            alt 校验未通过（任一 ReservationNotAllowed）
+                ResSvc --> Ctrl: BusinessRuleViolation(对应拒绝原因)
+                Ctrl --> Reader: 409 预约不被允许
+            else 校验通过
+                == 事务边界（BR-015：单事务原子提交）==
+                ResSvc -> ResRepo: save(Reservation)
+                ResSvc -> ResRepo: count_waiting_before(Reservation)
+                ResRepo --> ResSvc: queue_position（基于 created_at 升序，动态计算）
+                note right of ResSvc: queue_position 为视图层字段，不持久化到 Reservation 实体
+                ResSvc -> ResSvc: 提交事务
+                ResSvc --> Ctrl: ReservationView(reservation_id, queue_position, status=WAITING)
+                Ctrl --> Reader: 200 预约成功（队列位次 = queue_position）
+            end
+        end
+    end
+end
+
+deactivate ResSvc
+deactivate Ctrl
+
+note bottom of ResQ
+    FIFO 语义：Reservation 以 created_at 作为队列序号；
+    queue_position 由 count_waiting_before 动态计算，属视图层字段；
+    归还时（UC-012）由 ReservationQueue.allocate
+    按 created_at 升序将队首预约与副本匹配（BR-009）。
+end note
+@enduml

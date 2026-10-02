@@ -1038,7 +1038,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 29 次修订合并同一提交。
+已提交：与第 29 次修订合并同一提交，commit `78ddf41` — revise test plan。
 
 ---
 
@@ -1074,7 +1074,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 28 次合并同一提交。
+已提交：与第 28 次合并同一提交，commit `78ddf41` — revise test plan。
 
 ---
 

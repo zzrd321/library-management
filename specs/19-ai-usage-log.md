@@ -966,7 +966,43 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-尚未提交（待人工审查后入库）
+已提交：与第 27 次修订合并同一提交，commit `64cfb88` — revise api spec
+
+---
+
+## 第 27 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+接口设计（API 规格修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/14-api-spec.md`：①新增 §2.6 查询/结算超期罚款接口（FR-015/UC-015，GET `/fines`、POST `/fines/calculate`）；②将注册读者唯一键冲突由 409 `BUSINESS_RULE_VIOLATION` 改为 400 `VALIDATION_FAILED`（`code: DUPLICATE_KEY`），与 07-architecture.md §5.3 一致；③§1.2 补充多身份头冲突返回 400 `AMBIGUOUS_IDENTITY`；④§1 开头补充 API 范围声明（删除类接口暂不实现）；⑤还书 404 措辞由「不属于本馆」改为「已剔除」；⑥原 §2.6~§2.10 顺延为 §2.7~§2.11；⑦§3 补充 FineService 两个方法签名、§4 补充 FR-015 追溯行。约束：只修改该文件、不写 src 代码。
+
+### Agent 修改文件
+
+- specs/14-api-spec.md（按审查意见修订，未写 src 代码）
+
+### 输出摘要
+
+API 规格修订完成。新增罚款查询/结算接口（权限 LIBRARIAN/SYSTEM_ADMIN，失败含 403/404/500 RULE_NOT_CONFIGURED）；统一唯一键冲突状态码为 400 DUPLICATE_KEY；补充多 Header 冲突拒绝规则与 API 范围声明；还书措辞与 09-design-model §3.2 对齐；章节顺延重排；附录与追溯矩阵同步补充 UC-015。
+
+### 人工审查结果
+
+本条目为对第 26 次生成产物（14 API 规格）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+
+### 测试结果
+
+未执行（接口规格文档，无代码产出）
+
+### Git 提交
+
+已提交：与第 26 次生成合并同一提交，commit `64cfb88` — revise api spec
 
 ---
 
@@ -974,8 +1010,8 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 26 |
+| 累计使用次数 | 27 |
 | 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、基线化（1） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/19-ai-usage-log.md` |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。本次（14 API 规格）尚未审查，待计入。 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。 |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

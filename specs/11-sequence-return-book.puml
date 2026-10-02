@@ -1,0 +1,120 @@
+@startuml
+title 办理还书用例顺序图（UC-012）
+' 来源：specs/03-use-cases.md（UC-012） + specs/09-design-model.md（§3.2、§3.8）
+' 参与对象至少包含：LibrarianController、CirculationService、LibraryItemRepository、
+'                 LoanRepository、FineService、LibraryItem、Loan、FineRecord
+' 额外引入 FineRuleRepository/FineRule、ReservationRepository/ReservationQueue
+' 用于表达罚款封顶计算与到书分配（UC-012 步骤 6、7，include/extend）。
+
+actor Librarian
+
+participant "LibrarianController" as Ctrl
+participant "CirculationService" as Circ
+participant "LoanRepository" as LoanRepo
+participant "LibraryItemRepository" as ItemRepo
+participant "Loan" as Loan
+participant "LibraryItem" as Item
+participant "FineService" as FineSvc
+participant "FineRuleRepository" as FineRuleRepo
+participant "FineRule" as FineRule
+participant "FineRecord" as FineRec
+participant "ReservationRepository" as ResRepo
+participant "ReservationQueue" as ResQ
+
+== 入口与权限校验 ==
+Librarian -> Ctrl: POST /loans/{loan_id}/return\nReturnRequest{reader_id, loan_id}
+activate Ctrl
+Ctrl -> Circ: return_book(operator_id, operator_role, reader_id, loan_id)
+activate Circ
+Circ -> Circ: require_role(LIBRARIAN, SYSTEM_ADMIN)\n（BR-016，权限不足 → PermissionDeniedError）
+
+== 借阅记录加载与异常分支（合并一次 LoanRepository 查询）==
+Circ -> LoanRepo: get_by_id(loan_id)
+LoanRepo --> Circ: Loan | None
+
+alt Loan 为 None（找不到借阅记录异常）
+    Circ --> Ctrl: EntityNotFoundError(NOT_FOUND, "借阅记录不存在")
+    Ctrl --> Librarian: 404 借阅记录不存在
+else Loan 存在
+    alt 借阅记录已归还（重复归还）
+        Circ -> Loan: is_returned()
+        Loan --> Circ: True
+        Circ --> Ctrl: BusinessRuleViolation("该记录已归还")
+        Ctrl --> Librarian: 409 重复归还
+    else 借阅记录未归还
+        Circ -> ItemRepo: get_by_id(loan.item_id)
+
+        alt 副本不属于本馆（图书不是本馆藏书异常）
+            ItemRepo --> Circ: None
+            Circ --> Ctrl: EntityNotFoundError(NOT_FOUND, "图书不是本馆藏书")
+            Ctrl --> Librarian: 404 图书不是本馆藏书
+        else 副本存在
+            ItemRepo --> Circ: LibraryItem
+
+            == title_id 来源说明 ==
+            Circ -> Item: title_id
+            Item --> Circ: title_id
+
+            == 记录归还（UC-012 步骤 4）==
+            Circ -> Loan: return_item(today, operator)
+            activate Loan
+            Loan --> Loan: returned_at = today; status = RETURNED\n记录经办管理员（BR-012 挂失/冻结/注销仍允许归还）
+            deactivate Loan
+
+            == 计算逾期天数（UC-012 步骤 5）==
+            Circ -> Loan: overdue_days(today)
+            Loan --> Circ: days（自然日，> 0 才算超期，BR-017）
+
+            == 超期罚款计算流程（UC-012 步骤 6，include UC-015）==
+            alt days > 0 超期
+                Circ -> FineSvc: calculate(loan, today, item_type)
+                activate FineSvc
+                FineSvc -> FineRuleRepo: get_by_item_type(item_type)
+                FineRuleRepo --> FineSvc: FineRule(daily_rate, cap)\n（BR-003、BR-004；缺失 → ConfigurationError 触发回滚）
+                FineSvc -> FineSvc: amount = daily_rate * days\n保留两位小数（精确到分）
+                FineSvc -> FineRule: capped(amount)
+                activate FineRule
+                FineRule --> FineSvc: amount（应用封顶 50.00 元）
+                deactivate FineRule
+                FineSvc -> FineRec: create(loan, rule, amount, UNPAID)
+                activate FineRec
+                FineRec --> FineSvc: FineRecord（聚合根，关联 Loan 与 Reader）
+                deactivate FineRec
+                FineSvc --> Circ: FineRecord
+                deactivate FineSvc
+                Circ -> Circ: 持久化 FineRecord（随还书事务）
+            else days <= 0 未超期
+                Circ -> Circ: 不生成罚款记录
+            end
+
+            == 副本去向：到书分配（UC-012 步骤 7，extend 预约分配）==
+            Circ -> ResRepo: find_active_by_title(title_id)
+            activate ResRepo
+            ResRepo --> Circ: List<Reservation>
+            deactivate ResRepo
+            alt 存在有效预约
+                Circ -> ResQ: allocate(item, now)
+                activate ResQ
+                ResQ -> Item: mark_reserved()
+                ResQ -> ResQ: 队首预约置 READY，expire_at = ready_at + 3 天（BR-009、BR-010）
+                ResQ --> Circ: Reservation(READY)
+                deactivate ResQ
+            else 无有效预约
+                Circ -> Item: mark_available()
+            end
+
+            == 事务边界（BR-015：单事务原子提交）==
+            note right of Circ
+                归还 + 罚款生成 + 副本状态变更 + 预约分配
+                全部在同一事务内；任一步失败整体回滚
+            end note
+            Circ -> Circ: 提交事务
+            Circ --> Ctrl: ReturnView(returned_at, overdue_days, fine_amount, fine_status, item_disposition)
+            Ctrl --> Librarian: 200 归还成功
+        end
+    end
+end
+
+deactivate Circ
+deactivate Ctrl
+@enduml

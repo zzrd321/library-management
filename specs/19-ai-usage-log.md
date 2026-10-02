@@ -754,12 +754,156 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 21 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+详细设计（设计模型）
+
+### 输入 Prompt 摘要
+
+根据 `specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/05-domain-model.md`、`specs/07-architecture.md`、`specs/13-database-design.md` 生成 `specs/09-design-model.md`：以用例为单元详述至少 8 个用例（办理借书、办理还书、预约图书、查询借阅信息、办理借阅证、添加图书标题、添加馆藏副本、计算超期罚款），每个用例列出 Controller 入口、Application Service、Domain Service、Entity/Aggregate、Repository、DTO、异常、事务边界，并说明类职责与设计模式落点。后续按人工审查意见修订：修正头部「对应模型」引用、UC-011 处理流程补充经办人信息、§2.6 末尾补充时钟抽象。
+
+### Agent 修改文件
+
+- specs/09-design-model.md（生成 + 按审查意见修订，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成并修订详细设计文档（424 行）。内容覆盖 8 个用例的结构化设计、各类职责说明（表现层/应用服务/领域实体/策略/领域服务/仓储/工厂与值对象）、11 种设计模式落点、关键协作序列与追溯矩阵。修订后头部模型引用指向 `specs/10/11/12-sequence-*.puml`，UC-011 第 5 步写入经办人信息，时钟由 `infrastructure/clock.py` 的 `Clock` 接口提供。
+
+### 人工审查结果
+
+人类提出三处问题：①头部「对应模型」误写为 `10-class-diagram.puml`/`11-sequence-diagrams.puml`；②UC-011 处理流程第 5 步未写入经办人信息；③缺少系统日期/时钟抽象说明。Agent 据上述审查意见逐条修订。
+
+### 测试结果
+
+未执行（设计文档，无代码产出）
+
+### Git 提交
+
+commit `22ac236`：`generate detailed design model`（含本次生成与修订，1 file changed, 424 insertions）
+
+---
+
+## 第 22 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML 建模（顺序图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/03-use-cases.md` 与 `specs/09-design-model.md` 生成办理借书用例（UC-011）的 PlantUML 顺序图，写入 `specs/10-sequence-borrow-book.puml`：参与对象至少包含 LibrarianController、CirculationService、BorrowCardRepository、ReaderRepository、LoanRepository、LibraryItemRepository、BorrowPolicyService、Reader、LibraryItem、Loan；表达正常流程及借阅证无效、超额度、超期未还、不可借四类异常，用 `alt/else` 表达分支。后续按人工审查意见修订：修正 `BorrowPolicyService` 命名、补充并发冲突分支、补充权限校验步骤、补充事务边界标注、调整校验调用顺序。
+
+### Agent 修改文件
+
+- specs/10-sequence-borrow-book.puml（生成 + 按审查意见修订，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成并修订借书顺序图（123 行）。修订后参与对象更正为 `BorrowPolicyRepository` + `BorrowPolicy`；加载规则改为 `PolRepo.get_by_category(...)`；新增 `require_role(LIBRARIAN, SYSTEM_ADMIN)` 权限校验与事务边界 `note`；校验顺序调整为 `is_borrowable → current_loan_count → within_limit → has_overdue`，与异常分支顺序一致；正常流程改调用 `Pol.due_date_from(today)`；并在 `mark_borrowed()` 后新增并发冲突 `alt` 分支（影响行数 == 0 → `ConcurrencyConflictError`）。
+
+### 人工审查结果
+
+人类指出五处问题：①`BorrowPolicyService` 命名错误（应为 Repository + Policy）；②缺并发冲突分支；③缺权限校验步骤；④缺事务边界标注；⑤校验调用顺序与异常分支顺序不一致。Agent 据上述审查意见逐条修订。
+
+### 测试结果
+
+未执行（UML 模型，无代码产出）
+
+### Git 提交
+
+commit `bb65594`：`generate borrow book sequence diagram`（含本次生成与修订，1 file changed, 123 insertions）
+
+---
+
+## 第 23 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML 建模（顺序图）
+
+### 输入 Prompt 摘要
+
+根据 `specs/03-use-cases.md` 与 `specs/09-design-model.md` 生成办理还书用例（UC-012）的 PlantUML 顺序图，写入 `specs/11-sequence-return-book.puml`：参与对象至少包含 LibrarianController、CirculationService、LibraryItemRepository、LoanRepository、FineService、FineRuleService、LibraryItem、Loan、FineRecord；表达正常还书流程、图书不是本馆藏书异常、找不到借阅记录异常、超期罚款计算流程；使用 alt/else 表达分支。
+
+### Agent 修改文件
+
+- specs/11-sequence-return-book.puml（生成，未修改其他文件、未写 src 代码）
+
+### 输出摘要
+
+生成还书顺序图（约 90 行）。参与对象覆盖要求的 9 个类/仓储，并额外引入 `BookTitleRepository` 表达「到书分配」分支（UC-012 步骤 7，extend）。以 `alt/else` 表达三处分支：①借阅记录不存在（找不到借阅记录异常）；②借阅记录已归还（重复归还）；③副本不属于本馆（图书不是本馆藏书异常）；并在正常流程内嵌超期罚款计算子分支（days > 0 调用 `FineService.calculate` → `FineRuleService.get_rule` → 生成 `UNPAID` 的 `FineRecord`，否则不生成）。图中以 `note` 标注 BR-015 单事务原子边界。
+
+### 人工审查结果
+
+人类提出五处审查意见（与第 22 次借书顺序图同类问题）：①`FineRuleService` 命名错误（应为 Repository + FineRule 策略）；②缺 `ReservationQueue` 领域服务与到书分配表达；③缺 `title_id` 来源说明；④`LoanRepository.get_by_id` 在 alt 内重复调用；⑤`FineRecord` 缺 `activate/deactivate` 生命周期。上述意见在第 24 次使用中由 Agent 逐条修订。
+
+### 测试结果
+
+未执行（UML 模型，无代码产出）
+
+### Git 提交
+
+已提交：与第 24 次修订合并为同一提交，commit `031bb71` — generate return book sequence diagram
+
+---
+
+## 第 24 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+UML 建模（顺序图修订）
+
+### 输入 Prompt 摘要
+
+根据人工审查意见修订 `specs/11-sequence-return-book.puml`：①将 `FineRuleService` 拆分为 `FineRuleRepository`（`get_by_item_type`）+ `FineRule`（`capped` 封顶）；②补充 `ReservationRepository` 与 `ReservationQueue` 领域服务，到书分配改为经预约队列匹配；③加载 `LibraryItem` 后补充 `title_id` 来源；④合并 `LoanRepository.get_by_id` 为一次调用再分支；⑤补充 `FineRecord` 的 `activate/deactivate` 生命周期。约束：只修改该 puml、不写 src 代码，并据此执行 git add/commit。
+
+### Agent 修改文件
+
+- specs/11-sequence-return-book.puml（按审查意见修订，未写 src 代码）
+
+### 输出摘要
+
+还书顺序图修订完成（重写后 120 行）。`FineRuleService` 拆分为「取规则 → 算金额 → `capped` 封顶」两步；到书分配改为 `ResRepo.find_active_by_title` → `ResQ.allocate`（队首预约置 `READY`、保留期 3 天）；新增 `Item.title_id` 来源步骤；`LoanRepository` 单次查询后按 `Loan | None` 分支；`FineRecord` 创建后补充 `activate/deactivate`。移除已被 `ReservationRepository` 取代的 `BookTitleRepository`。
+
+### 人工审查结果
+
+本条目为对第 23 次生成产物的修订执行；所采纳的 5 项审查意见已记录于第 23 次使用「人工审查结果」中，Agent 逐条落地，未新增其他改动。
+
+### 测试结果
+
+未执行（UML 模型，无代码产出）
+
+### Git 提交
+
+已提交：与第 23 次生成合并为同一提交，commit `031bb71` — generate return book sequence diagram（1 file changed, 120 insertions）
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 20 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（6）、架构设计（6）、基线化（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/19-ai-usage-log.md` |
-| 人工审查发现问题 | 3 项（问题数超出约束后由 Agent 自查重写；FR-011/012 经办角色偏差与 BR-016 权限矩阵未同步；UC-002 备选流 2a 与 UC-015 启动方式需人工裁决） |
+| 累计使用次数 | 24 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（9）、架构设计（6）、详细设计（1）、基线化（1） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/19-ai-usage-log.md` |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项——FineRule 命名错误、缺 ReservationQueue、缺 title_id 来源、LoanRepo 重复调用、FineRec 缺生命周期） |
 | 代码与测试 | 尚未进入编码实现与测试生成阶段 |

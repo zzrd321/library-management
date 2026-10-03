@@ -1202,12 +1202,60 @@ T-01 骨架完成：分层包结构就绪（无业务逻辑）；`db.py` 提供 
 
 ---
 
+## 第 33 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-02a 领域值对象与枚举）
+
+### 输入 Prompt 摘要
+
+实现 T-02a：在 src/domain/common/ 下落地领域值对象、9 个枚举与异常层级。值对象：Money（以「分」int 存储、from_yuan/as_yuan/capped、+ - * 与比较运算，禁止 float）、Barcode（非空校验）、ISBN（可空）、ReaderNumber（学号/工号、非空）、BorrowPeriod（days>0、days()/as_timedelta()、__eq__/__hash__）。9 枚举（ReaderCategory/CardStatus/ItemStatus/ItemType/Language/LoanStatus/ReservationStatus/FineStatus/Role）以 str,Enum 定义、value 严格对齐 specs/14-api-spec.md §1.4。异常层级：DomainError → BusinessRuleViolation（CardNotActiveError/BorrowLimitExceeded/OverdueLoanExists/ItemNotAvailable/ReservationNotAllowed/InflightBusinessExists）→ EntityNotFoundError/ValidationError/ConcurrencyConflictError/ConfigurationError；仅抛出不捕获，details 由 T-06 error_handlers 读取；附 ValidationError 与 pydantic.ValidationError 区分注释。约束：仅改 src/domain/common/* 与 tests/unit/domain/common/*；domain 层禁止 import fastapi/sqlalchemy；不实现业务逻辑。
+
+### Agent 修改文件
+
+- `src/domain/common/enums.py`（新建，9 枚举）
+- `src/domain/common/money.py`（新建，Money 值对象）
+- `src/domain/common/barcode.py`（新建，Barcode 值对象）
+- `src/domain/common/isbn.py`（新建，ISBN 值对象）
+- `src/domain/common/reader_number.py`（新建，ReaderNumber 值对象）
+- `src/domain/common/borrow_period.py`（新建，BorrowPeriod 值对象）
+- `src/domain/common/errors.py`（新建，异常层级）
+- `src/domain/common/__init__.py`（修改，集中再导出）
+- `tests/unit/domain/__init__.py`（新建，包占位）
+- `tests/unit/domain/common/__init__.py`（新建，包占位）
+- `tests/unit/domain/common/test_money.py`（新建，Money 单测）
+- `tests/unit/domain/common/test_enums.py`（新建，枚举取值单测）
+- `tests/unit/domain/common/test_errors.py`（新建，异常层级单测）
+
+### 输出摘要
+
+T-02a 完成：领域值对象与枚举就绪，Money 以分存储杜绝浮点比较，9 枚举与 §1.4 严格一致，异常层级完整且 BusinessRuleViolation 携带 details。验证：pytest -v 20 passed（新增 19 个 common 单测 + 既有 /health 冒烟测试）；findstr 确认 src/domain 内无 import fastapi / import sqlalchemy；值对象仅依赖标准库与同包 errors。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+`pytest -v`：20 passed（`tests/unit/domain/common/test_money.py` 6、`test_enums.py` 9、`test_errors.py` 4；`tests/api/test_health.py` 1）。禁止依赖检查：src/domain 无 fastapi/sqlalchemy 引用。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 32 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施）、`tests/**`（conftest 与 health 冒烟测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成（`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`、`tests/**`），`pytest -v` 1 passed（`/health` 冒烟测试）；尚未进入业务逻辑实现与核心用例测试执行阶段 |
+| 累计使用次数 | 33 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（2） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施）、`tests/**`（conftest 与 health 冒烟测试）、`src/domain/common/**`（值对象/枚举/异常）、`tests/unit/domain/common/**`（值对象与枚举单测） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成（`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`、`tests/**`）；T-02a 领域值对象/枚举/异常已生成（`src/domain/common/**` + `tests/unit/domain/common/**`），`pytest -v` 20 passed（/health 冒烟测试 + 19 个 common 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |

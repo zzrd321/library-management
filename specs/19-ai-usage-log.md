@@ -1150,12 +1150,64 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ---
 
+## 第 32 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-01 初始化项目结构）
+
+### 输入 Prompt 摘要
+
+执行 T-01：初始化分层项目骨架。依据 `specs/16-tasks.md` 与 `specs/07-architecture.md` §3.1，创建 `pyproject.toml` / `requirements.txt`；`src` 下 api / application / domain / infrastructure 四层目录骨架（含 `__init__.py`）；`src/main.py`（FastAPI 应用 + `GET /health`，不自动建库）；`infrastructure/db.py`（`Base` + 引擎/会话工厂 + WAL + 外键 + `init_db`）；`infrastructure/clock.py`（`Clock` / `SystemClock` / `FixedClock`）；`infrastructure/seed.py`（占位，仅建表）；`tests/conftest.py`（隔离内存库 + `FixedClock` 注入）；`README.md` 占位。按用户三项修正：`main.py` 移除自动 `init_db`、`src/api/dependencies.py` 与 `src/api/error_handlers.py` 占位、明确 `seed.py` 仅建表。约束：不修改 `specs/**`；domain 层不 import fastapi/sqlalchemy；不实现业务逻辑。
+
+### Agent 修改文件
+
+- `pyproject.toml`（新建）
+- `requirements.txt`（新建）
+- `README.md`（新建）
+- `src/__init__.py`（新建，包占位）
+- `src/api/__init__.py`、`src/api/routers/__init__.py`、`src/api/schemas/__init__.py`（新建，包占位）
+- `src/api/dependencies.py`（新建，T-06 占位）
+- `src/api/error_handlers.py`（新建，T-06 占位）
+- `src/application/__init__.py`（新建，包占位）
+- `src/domain/__init__.py`、`src/domain/model/__init__.py`、`src/domain/common/__init__.py`、`src/domain/policy/__init__.py`、`src/domain/service/__init__.py`、`src/domain/repository/__init__.py`（新建，包占位）
+- `src/infrastructure/__init__.py`、`src/infrastructure/orm_models/__init__.py`、`src/infrastructure/repositories/__init__.py`、`src/infrastructure/mappers/__init__.py`（新建，包占位）
+- `src/infrastructure/db.py`（新建）
+- `src/infrastructure/clock.py`（新建）
+- `src/infrastructure/seed.py`（新建，占位）
+- `src/main.py`（新建）
+- `tests/__init__.py`、`tests/unit/__init__.py`、`tests/integration/__init__.py`、`tests/api/__init__.py`（新建，包占位）
+- `tests/conftest.py`（新建）
+- `tests/api/test_health.py`（新建，/health 冒烟测试）
+
+### 输出摘要
+
+T-01 骨架完成：分层包结构就绪（无业务逻辑）；`db.py` 提供 `Base` + WAL + 外键 + `init_db`；`clock.py` 提供三种时钟；`seed.py` 仅建表占位；`main.py` 仅装配应用与 `/health` 且不自动建库；`conftest.py` 提供隔离内存库与 `FixedClock`。验证：`pytest -v` 1 passed（health 冒烟测试），`python -c "from src.main import app"` 输出 ok。`domain` 层各包不含任何 import（fastapi/sqlalchemy 均未引入）。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+`pytest -v`：1 passed（`tests/api/test_health.py::test_health_returns_200`）；`python -c "from src.main import app"` 输出 ok。无业务逻辑测试（业务逻辑在 T-02 起实现）。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 31 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md` |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。 |
-| 代码与测试 | 测试计划已生成（`specs/15-test-plan.md`），尚未进入编码实现与测试执行阶段 |
+| 累计使用次数 | 32 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（1） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施）、`tests/**`（conftest 与 health 冒烟测试） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成（`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`、`tests/**`），`pytest -v` 1 passed（`/health` 冒烟测试）；尚未进入业务逻辑实现与核心用例测试执行阶段 |

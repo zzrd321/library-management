@@ -5,7 +5,8 @@
 """
 
 from src.application.card_service import CardService
+from src.application.catalog_service import CatalogService
 from src.application.errors import PermissionDeniedError
 from src.application.reader_service import ReaderService
 
-__all__ = ["PermissionDeniedError", "ReaderService", "CardService"]
+__all__ = ["PermissionDeniedError", "ReaderService", "CardService", "CatalogService"]

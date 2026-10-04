@@ -6,6 +6,14 @@
 """
 
 from src.api.schemas.card import CardView, IssueCardRequest
+from src.api.schemas.catalog import (
+    AddItemRequest,
+    CreateTitleRequest,
+    ItemView,
+    TitleListView,
+    TitleSearchResult,
+    TitleView,
+)
 from src.api.schemas.reader import ReaderView, RegisterReaderRequest
 
 __all__ = [
@@ -13,4 +21,10 @@ __all__ = [
     "ReaderView",
     "IssueCardRequest",
     "CardView",
+    "CreateTitleRequest",
+    "TitleView",
+    "AddItemRequest",
+    "ItemView",
+    "TitleSearchResult",
+    "TitleListView",
 ]

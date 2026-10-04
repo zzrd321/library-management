@@ -15,6 +15,7 @@ from src.api.routers import (
     catalog_router,
     circulation_router,
     reader_router,
+    reservation_router,
 )
 
 app = FastAPI(title="Library Management System")
@@ -25,6 +26,7 @@ app.include_router(reader_router)
 app.include_router(card_router)
 app.include_router(catalog_router)
 app.include_router(circulation_router)
+app.include_router(reservation_router)
 
 
 @app.get("/health")

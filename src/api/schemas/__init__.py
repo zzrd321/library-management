@@ -16,6 +16,7 @@ from src.api.schemas.catalog import (
 )
 from src.api.schemas.circulation import BorrowRequest, LoanView
 from src.api.schemas.reader import ReaderView, RegisterReaderRequest
+from src.api.schemas.reservation import ReserveRequest, ReservationView
 
 __all__ = [
     "RegisterReaderRequest",
@@ -30,4 +31,6 @@ __all__ = [
     "TitleListView",
     "BorrowRequest",
     "LoanView",
+    "ReserveRequest",
+    "ReservationView",
 ]

@@ -1723,12 +1723,67 @@ pytest 189 passed（175 既有 + 14 新增：tests/unit/domain/service/test_lend
 
 ---
 
+## 第 43 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-10 预约图书：ReservationQueue 领域服务 + ReservationService.create_reservation + 预约 Controller + DTO）
+
+### 输入 Prompt 摘要
+
+实现 T-10：ReservationQueue 纯函数领域服务（enqueue 顺序校验 ①标题无 AVAILABLE 副本（BR-008）②该读者有效预约 WAITING/READY < 3（BR-011）③同标题无重复有效预约（Q6）；allocate 队首 WAITING→READY（保留期 3 天）且副本→RESERVED；next_in_line 返回 FIFO 队首；release_expired 取消过期 READY 并释放给下一位 WAITING）；ReservationService.create_reservation（require_role(READER|LIBRARIAN|SYSTEM_ADMIN) → 数据归属校验 FORBIDDEN_DATA_ACCESS（BR-016）→ 加载 Reader/有效证/标题/有效预约 → Repository 聚合查可用性 → enqueue → 单事务 save+commit）；Controller POST /api/v1/reservations 仅做 DTO 语法校验 + 身份解析 + 调用单一服务方法 + 视图层排队位次计算。
+
+### Agent 修改文件
+
+- `src/domain/service/reservation_queue.py`（新建，纯函数领域服务：ReservationQueue）
+- `src/domain/service/__init__.py`（追加 ReservationQueue 导出）
+- `src/application/reservation_service.py`（新建，ReservationService.create_reservation）
+- `src/application/__init__.py`（追加 ReservationService 导出）
+- `src/api/schemas/reservation.py`（新建，ReserveRequest / ReservationView）
+- `src/api/schemas/__init__.py`（追加预约 DTO 导出）
+- `src/api/routers/reservation.py`（新建，预约 Controller：POST /api/v1/reservations）
+- `src/api/routers/__init__.py`（导出 reservation_router）
+- `src/main.py`（装配 reservation_router）
+- `src/api/error_handlers.py`（扩展 ReservationNotAllowed → 409 RESERVATION_NOT_ALLOWED）
+- `tests/unit/domain/service/test_reservation_queue.py`（新建，9 条纯函数单测）
+- `tests/integration/api/test_reservation_api.py`（新建，9 条 API 集成测试，覆盖 H.1~H.9）
+
+### 输出摘要
+
+T-10 完成：
+
+- ReservationQueue 纯函数领域服务（enqueue/next_in_line/allocate/release_expired），不依赖 Repository/Session/Clock，可脱离 Web 框架单测。
+- ReservationService.create_reservation：单事务（save → commit；异常 rollback 后重抛）；数据归属校验在应用服务层（BR-016）；权限校验 require_role。
+- 偏离（已与用户确认计划，待验证）：
+  ① `error_handlers.py` 扩展：ReservationNotAllowed → (409, RESERVATION_NOT_ALLOWED)，保留 details.reason（参照 T-08 偏离 ① 先例；allow-list 未列出，但 test H.2 要求该 code）。
+  ② spec E「READER 忽略请求体 reader_id」与 test H.8「reader_id≠operator_id → 403」冲突：按 test H.8 + spec C 裁决——READER 时若给出 reader_id 则校验其等于 operator_id，否则默认取 operator_id。
+  ③ 管理员缺失 reader_id：无对应测试，为与项目统一错误体一致，抛 ValidationError → 400 VALIDATION_FAILED（非 spec 字面的 422）。
+  ④ 调用方注入数据模式（因 book_title_mapper 按 D-修正3 不 eager-load items/reservations 集合）：`allocate(title, reservations, item, now)`、`release_expired(title, reservations, now)`、`next_in_line(reservations)` 均改为由调用方注入 `reservations` 列表（与 enqueue 一致），以避免集成路径下 `title.reservations` 恒为空导致 allocate 永远返回 None / release_expired 永远返回 []（BR-009/010 永不生效）；同时 enqueue 的可用性判定 likewise 由 ReservationService 经 `LibraryItemRepositoryImpl.find_available_by_title` 做 SQL 聚合判定（BR-008），enqueue 的 `has_available_item` 仍服务于纯函数单测。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+pytest 207 passed（189 既有 + 18 新增：tests/unit/domain/service/test_reservation_queue 9、tests/integration/api/test_reservation_api 9）；4 项 grep/import 自检通过（H.2 src/domain 无 fastapi、H.3 repositories 无 session.commit/rollback、H.4 reservation_queue.py 纯领域服务无 self./session/repository/clock、H.5 reservation_service 含 require_role/PermissionDeniedError 且 git status 仅允许文件 + 19-ai-usage-log.md 变动）。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 42 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（11） |
+| 累计使用次数 | 43 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（12） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；尚未进入 reservation/fine 业务实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过；第 43 次使用（T-10 预约图书）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；预约领域服务/应用服务/Controller/DTO 已于 T-10 落地（ReservationQueue 纯函数领域服务 + ReservationService.create_reservation 单事务 + 数据归属校验，pytest 207 passed）；尚未进入 fine 业务实现阶段 |

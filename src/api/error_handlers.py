@@ -28,6 +28,7 @@ from src.domain.common.errors import (
     ConcurrencyConflictError,
     ConfigurationError,
     EntityNotFoundError,
+    ReservationNotAllowed,
     ValidationError,
 )
 
@@ -49,6 +50,7 @@ _DEFAULT_MAP = {
     PermissionDeniedError: (403, "PERMISSION_DENIED"),
     EntityNotFoundError: (404, "NOT_FOUND"),
     BorrowLimitExceeded: (409, "BORROW_LIMIT_EXCEEDED"),
+    ReservationNotAllowed: (409, "RESERVATION_NOT_ALLOWED"),
     BusinessRuleViolation: (409, "BUSINESS_RULE_VIOLATION"),
     ConcurrencyConflictError: (409, "CONCURRENCY_CONFLICT"),
     ConfigurationError: (500, "RULE_NOT_CONFIGURED"),
@@ -91,6 +93,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PermissionDeniedError, _make_response)
     app.add_exception_handler(EntityNotFoundError, _make_response)
     app.add_exception_handler(BusinessRuleViolation, _make_response)
+    app.add_exception_handler(ReservationNotAllowed, _make_response)
     app.add_exception_handler(ConcurrencyConflictError, _make_response)
     app.add_exception_handler(ConfigurationError, _make_response)
     app.add_exception_handler(Exception, _handle_unexpected)

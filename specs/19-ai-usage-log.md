@@ -1250,12 +1250,65 @@ T-02a 完成：领域值对象与枚举就绪，Money 以分存储杜绝浮点�
 
 ---
 
+## 第 34 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-02b 领域实体与状态机）
+
+### 输入 Prompt 摘要
+
+实现 T-02b：在 src/domain/model/ 下落地领域实体与状态机（STI 继承 + 状态封装）。实体：Reader（ABC）/StudentReader/TeacherReader（allowed_categories 抽象、category 校验）、BorrowCard（issue/report_lost/freeze/cancel 状态机，cancel 仅置 CANCELLED 不动 deleted）、BookTitle（聚合根：add/remove_item、available_items、has_available_item、next_reservation FIFO）、LibraryItem（ABC）/Book/Magazine/Thesis（item_type 由 language 决定，mark_borrowed/available/reserved/unavailable 状态机，UNAVAILABLE 终态且 mark_unavailable 不动 deleted）、Loan（聚合根：create 工厂按 policy.loan_days 算 due_date、is_overdue、overdue_days 自然日、return_item 重复归还被拒）、Reservation（mark_ready 保留期 3 天、is_expired、cancel、fulfill）、FineRecord（默认 UNPAID、金额用 Money）、Librarian/SystemAdmin（has_role/is_active）。用户三处修正：id 为 int|None 且 Loan.create 返回 id=None 由 T-03 Repository 分配；BorrowCard.cancel 与 LibraryItem.mark_unavailable 仅置状态不动 deleted（13-database-design uq_cards_active_reader 索引条件）；can_reserve(reservations, max_reservations) 上限参数化、仅校验本人有效预约数。建议：Reader 的证属性命名 borrow_card。约束：仅改 src/domain/model/* 与 tests/unit/domain/model/*；严禁 import fastapi/sqlalchemy、严禁 import src.domain.policy.*；Loan.create 以鸭子类型读取 policy.loan_days（T-04 BorrowPolicy 须暴露 loan_days:int 兼容）。
+
+### Agent 修改文件
+
+- `src/domain/model/reader.py`（新建，Reader/StudentReader/TeacherReader）
+- `src/domain/model/borrow_card.py`（新建，BorrowCard 状态机）
+- `src/domain/model/book_title.py`（新建，BookTitle 聚合根）
+- `src/domain/model/library_item.py`（新建，LibraryItem/Book/Magazine/Thesis 状态机）
+- `src/domain/model/loan.py`（新建，Loan 聚合根 + create 工厂）
+- `src/domain/model/reservation.py`（新建，Reservation 状态机）
+- `src/domain/model/fine_record.py`（新建，FineRecord 聚合根）
+- `src/domain/model/staff.py`（新建，Librarian/SystemAdmin）
+- `src/domain/model/__init__.py`（修改，集中再导出）
+- `tests/unit/domain/model/__init__.py`（新建，包占位）
+- `tests/unit/domain/model/test_reader.py`（新建）
+- `tests/unit/domain/model/test_borrow_card.py`（新建）
+- `tests/unit/domain/model/test_library_item.py`（新建）
+- `tests/unit/domain/model/test_loan.py`（新建）
+- `tests/unit/domain/model/test_reservation.py`（新建）
+- `tests/unit/domain/model/test_fine_record.py`（新建）
+- `tests/unit/domain/model/test_admin.py`（新建）
+- `tests/unit/domain/model/test_book_title.py`（新建）
+
+### 输出摘要
+
+T-02b 完成：领域实体与状态机就绪，状态转换全部封装于实体内（外部不可直接置 status），金额严格用 Money，逻辑删除用 deleted 标记且与状态解耦（cancel/mark_unavailable 不动 deleted）。验证：pytest -v 50 passed（新增 30 个 model 单测 + 既有 20 个 common/health 测试）；findstr 确认 src/domain 内无 import fastapi / import sqlalchemy；实体仅依赖 src.domain.common 与标准库，未触碰 policy/。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+`pytest -v`：50 passed（tests/unit/domain/model/* 8 个文件 30 个用例 + tests/unit/domain/common/* 19 个 + tests/api/test_health.py 1 个）。禁止依赖检查：src/domain 无 fastapi/sqlalchemy 引用。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 33 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（2） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施）、`tests/**`（conftest 与 health 冒烟测试）、`src/domain/common/**`（值对象/枚举/异常）、`tests/unit/domain/common/**`（值对象与枚举单测） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成（`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`、`tests/**`）；T-02a 领域值对象/枚举/异常已生成（`src/domain/common/**` + `tests/unit/domain/common/**`），`pytest -v` 20 passed（/health 冒烟测试 + 19 个 common 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |
+| 累计使用次数 | 34 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（3） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机）、`tests/**`（conftest、health 冒烟测试、common 与 model 单测） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成（`src/domain/common/**` + 19 个 common 单测）；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测），`pytest -v` 50 passed（/health 冒烟测试 + common/model 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |

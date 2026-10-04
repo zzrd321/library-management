@@ -1515,11 +1515,58 @@ T-04 完成：BorrowPolicy 作为策略对象落地，无 id / deleted / version
 
 ### 人工审查结果
 
+第 38 次使用（T-04 借阅规则策略）经用户验证通过：pytest 126 passed（含新增种子幂等测试 test_seed_is_idempotent），4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy 与 repository 无 date.today/datetime.now、H.4 抽象 BorrowPolicyRepository 可导入、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
+
+### 测试结果
+
+pytest 126 passed（108 既有 + 18 新增：unit/domain/policy 13、integration/repositories/test_borrow_policy_repository 6（含 test_seed_is_idempotent）；原占位测试 1 被替换）；4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy 与 repository 无 date.today/datetime.now、H.4 抽象 BorrowPolicyRepository 可导入、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
+
+### Git 提交
+
+已于 commit b3cdd0c 提交（complete T-04 borrow policy strategy，11 files changed, 421 insertions(+), 57 deletions(-)）。
+
+---
+
+## 第 39 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-05 罚款规则策略 FineRule + FineCalculator）
+
+### 输入 Prompt 摘要
+
+实现 T-05：FineRule 策略实体（item_type / daily_rate(Money) / cap(Money) / updated_at，无 id / deleted / version；capped / rate；校验 ItemType 成员、daily_rate / cap 为 Money、daily_rate.cents >= 0、cap.cents > 0）；FineCalculator 纯函数领域服务（overdue_days / calculate 未超期返回 None 并经 rule.capped 封顶 / calculate_for_reader 使用 (Loan, ItemType) 分组签名，规则缺失抛 ConfigurationError，无 Session / Repository / Clock）；fine_rule_mapper 双向（Money ↔ cents，to_orm 不写 updated_at 归 Repository 注入）；替换 FineRuleRepository 占位（get_by_item_type / find_all / save 注入 updated_at 并支持同 item_type 更新）；seed.py 幂等追加 BR-003 / BR-004 5 条罚款规则；repos/__init__ 再导出抽象 FineRuleRepository；单测（FineRule 校验 / 封顶、FineCalculator 场景 A/B/C/None/缺规则/纯函数）+ 集成测试（往返 / find_all=5 / 更新非新增 / clock 注入 / mapper 双向 / 种子幂等）。
+
+### Agent 修改文件
+
+- `src/domain/policy/fine_rule.py`（新建，FineRule 策略实体）
+- `src/domain/policy/__init__.py`（追加 FineRule 导出）
+- `src/domain/service/fine_calculator.py`（新建，FineCalculator 领域服务）
+- `src/domain/service/__init__.py`（导出 FineCalculator）
+- `src/infrastructure/mappers/fine_rule_mapper.py`（新建，FineRule ORM ↔ 领域 Mapper）
+- `src/infrastructure/mappers/__init__.py`（追加 fine_rule_mapper 导出）
+- `src/infrastructure/repositories/fine_rule_repository.py`（替换占位为真实实现）
+- `src/infrastructure/repositories/__init__.py`（再导出抽象 FineRuleRepository）
+- `src/infrastructure/seed.py`（追加 BR-003 / BR-004 5 条默认罚款规则）
+- `tests/unit/domain/policy/test_fine_rule.py`（新建）
+- `tests/unit/domain/service/test_fine_calculator.py`（新建）
+- `tests/integration/repositories/test_fine_rule_repository.py`（替换占位测试）
+
+### 输出摘要
+
+T-05 完成：FineRule 作为策略对象落地（金额全以 Money 分计、无 float）；FineCalculator 为纯函数领域服务，calculate 未超期返回 None（非 Money(0)）、经 rule.capped 复用 Money.capped 封顶、calculate_for_reader 因 Loan 无 item_type 采用 (Loan, ItemType) 分组签名且规则缺失抛 ConfigurationError，全程不引用 Session / Repository / Clock / 数据库。fine_rule_mapper.to_orm 不写 updated_at（"时间戳注入发生在 ORM 层，不在领域层"），由 Repository.save 写 clock.now().isoformat。Repository 支持同 item_type 更新（唯一约束保证不重复插入）。seed_database 幂等追加 5 条 BR-003 / BR-004 规则（CHINESE_BOOK 20/5000、FOREIGN_BOOK 50/5000、CHINESE_MAGAZINE 10/5000、FOREIGN_MAGAZINE 20/5000、THESIS 50/5000）。repos/__init__ 再导出抽象 FineRuleRepository 以通过 H.4 import 校验。
+
+### 人工审查结果
+
 待人工审查（尚未审查）。
 
 ### 测试结果
 
-pytest 125 passed（108 既有 + 17 新增：unit/domain/policy 13、integration/repositories/test_borrow_policy_repository 5；原占位测试 1 被替换）；4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy 与 repository 无 date.today/datetime.now、H.4 抽象 BorrowPolicyRepository 可导入、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
+pytest 151 passed（126 既有 + 25 新增：unit/domain/policy/test_fine_rule 9、unit/domain/service/test_fine_calculator 10、integration/repositories/test_fine_rule_repository 6；原占位测试 1 被替换）；4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy/service/fine_rule_repository 无 date.today/datetime.now、H.4 抽象 FineRuleRepository 可导入、H.5 FineCalculator 可导入）。
 
 ### Git 提交
 
@@ -1531,8 +1578,8 @@ pytest 125 passed（108 既有 + 17 新增：unit/domain/policy 13、integration
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 38 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（7） |
+| 累计使用次数 | 39 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（8） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 仍占位（T-05 与实体一并落地）；尚未进入应用服务/路由/业务逻辑实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；尚未进入应用服务/路由/业务逻辑实现阶段 |

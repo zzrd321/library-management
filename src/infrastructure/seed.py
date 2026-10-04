@@ -14,14 +14,20 @@ from __future__ import annotations
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from src.domain.common.enums import ReaderCategory
+from src.domain.common.enums import ItemType, ReaderCategory
+from src.domain.common.money import Money
 from src.domain.policy.borrow_policy import BorrowPolicy
+from src.domain.policy.fine_rule import FineRule
 from src.infrastructure import orm_models  # noqa: F401  注册全部 11 张表
 from src.infrastructure.clock import SystemClock
 from src.infrastructure.db import Base, init_db
 from src.infrastructure.orm_models.borrow_policy import BorrowPolicyORM
+from src.infrastructure.orm_models.fine_rule import FineRuleORM
 from src.infrastructure.repositories.borrow_policy_repository import (
     BorrowPolicyRepositoryImpl,
+)
+from src.infrastructure.repositories.fine_rule_repository import (
+    FineRuleRepositoryImpl,
 )
 
 # BR-002 默认借阅规则矩阵（category → (max_books, loan_days)）
@@ -31,6 +37,15 @@ _DEFAULT_BORROW_POLICIES: dict[ReaderCategory, tuple[int, int]] = {
     ReaderCategory.POSTGRADUATE: (10, 60),
     ReaderCategory.DOCTORAL: (15, 60),
     ReaderCategory.TEACHER: (20, 90),
+}
+
+# BR-003 / BR-004 默认罚款规则矩阵（item_type → (daily_rate_cents, cap_cents)）
+_DEFAULT_FINE_RULES: dict[ItemType, tuple[int, int]] = {
+    ItemType.CHINESE_BOOK: (20, 5000),
+    ItemType.FOREIGN_BOOK: (50, 5000),
+    ItemType.CHINESE_MAGAZINE: (10, 5000),
+    ItemType.FOREIGN_MAGAZINE: (20, 5000),
+    ItemType.THESIS: (50, 5000),
 }
 
 
@@ -43,14 +58,28 @@ def seed_database(engine: Engine) -> None:
         existing_count = session.execute(
             select(func.count()).select_from(BorrowPolicyORM)
         ).scalar_one()
-        if existing_count > 0:
-            return
-
-        repo = BorrowPolicyRepositoryImpl(session, SystemClock())
-        for category, (max_books, loan_days) in _DEFAULT_BORROW_POLICIES.items():
-            repo.save(
-                BorrowPolicy(
-                    category=category, max_books=max_books, loan_days=loan_days
+        if existing_count == 0:
+            repo = BorrowPolicyRepositoryImpl(session, SystemClock())
+            for category, (max_books, loan_days) in _DEFAULT_BORROW_POLICIES.items():
+                repo.save(
+                    BorrowPolicy(
+                        category=category, max_books=max_books, loan_days=loan_days
+                    )
                 )
-            )
+
+        # 幂等：若 fine_rules 已有记录，跳过避免重复写入
+        existing_fine = session.execute(
+            select(func.count()).select_from(FineRuleORM)
+        ).scalar_one()
+        if existing_fine == 0:
+            fine_repo = FineRuleRepositoryImpl(session, SystemClock())
+            for item_type, (rate_cents, cap_cents) in _DEFAULT_FINE_RULES.items():
+                fine_repo.save(
+                    FineRule(
+                        item_type=item_type,
+                        daily_rate=Money(rate_cents),
+                        cap=Money(cap_cents),
+                    )
+                )
+
         session.commit()  # 种子脚本自行落地；Repository 方法本身不 commit（C 约束）

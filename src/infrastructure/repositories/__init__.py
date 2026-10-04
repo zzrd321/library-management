@@ -5,6 +5,7 @@
 """
 
 from src.domain.repository.borrow_policy_repository import BorrowPolicyRepository
+from src.domain.repository.fine_rule_repository import FineRuleRepository
 from src.infrastructure.repositories.book_title_repository import BookTitleRepositoryImpl
 from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
 from src.infrastructure.repositories.borrow_policy_repository import BorrowPolicyRepositoryImpl
@@ -17,6 +18,7 @@ from src.infrastructure.repositories.reservation_repository import ReservationRe
 
 __all__ = [
     "BorrowPolicyRepository",  # 抽象接口再导出（依赖倒置；H.4 校验 import 用）
+    "FineRuleRepository",  # 抽象接口再导出（依赖倒置；H.4 校验 import 用）
     "ReaderRepositoryImpl",
     "BorrowCardRepositoryImpl",
     "BookTitleRepositoryImpl",

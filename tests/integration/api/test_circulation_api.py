@@ -1,0 +1,301 @@
+"""借阅流通 API 集成测试（UC-011 / FR-011）。
+
+依据：specs/15-test-plan.md TC-003~007、TC-016；specs/14-api-spec.md §2.4。
+覆盖借书成功、证无效、超额、超期、不可借、副本不存在、角色越权、缺参、并发借同一副本。
+并发用例使用独立文件库 fixture（非 :memory:，配合 WAL + 每请求新建 session）。
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import threading
+from datetime import date, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session as DBSession, sessionmaker
+
+from src.api.dependencies import get_clock, get_session
+from src.domain.common.enums import CardStatus, Role
+from src.domain.model import Loan
+from src.infrastructure import orm_models  # noqa: F401  注册全部表
+from src.infrastructure.clock import FixedClock
+from src.infrastructure.db import Base, create_engine_and_session
+from src.infrastructure.orm_models.loan import LoanORM
+from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
+from src.infrastructure.repositories.library_item_repository import LibraryItemRepositoryImpl
+from src.infrastructure.repositories.loan_repository import LoanRepositoryImpl
+from src.infrastructure.seed import seed_database
+from src.main import app
+
+
+# ---------- 辅助：通过 API 准备读者/证/标题/副本 ----------
+
+def _create_reader(client: TestClient, reader_no: str) -> int:
+    r = client.post(
+        "/api/v1/readers",
+        json={"name": "读者", "reader_category": "UNDERGRADUATE", "reader_no": reader_no},
+    )
+    assert r.status_code == 201, r.text
+    rid = r.json()["reader_id"]
+    c = client.post("/api/v1/cards", json={"reader_id": rid}, headers={"X-Admin-Id": "1"})
+    assert c.status_code == 201
+    return rid
+
+
+def _create_item(client: TestClient, barcode: str, item_type: str = "CHINESE_BOOK") -> None:
+    t = client.post(
+        "/api/v1/titles",
+        json={
+            "title": "算法导论",
+            "authors": "Cormen",
+            "isbn": "9780262033848",
+            "publisher": "MIT",
+            "category_code": "TP",
+            "item_type": item_type,
+        },
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert t.status_code == 201, t.text
+    tid = t.json()["title_id"]
+    i = client.post(
+        f"/api/v1/titles/{tid}/items",
+        json={"barcode": barcode, "location": "A-1", "item_type": item_type},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert i.status_code == 201, i.text
+
+
+def _borrow(client: TestClient, reader_id: int, barcode: str) -> TestClient:
+    return client.post(
+        "/api/v1/loans",
+        json={"reader_id": reader_id, "barcode": barcode},
+        headers={"X-Librarian-Id": "1"},
+    )
+
+
+# ---------- 业务用例 ----------
+
+def test_borrow_success(client: TestClient):
+    rid = _create_reader(client, "R-SUCCESS")
+    _create_item(client, "BC001")
+    resp = _borrow(client, rid, "BC001")
+    assert resp.status_code == 201, resp.text
+    data = resp.json()
+    assert data["loan_id"] > 0
+    assert data["item_barcode"] == "BC001"
+    assert data["operator_id"] == 1
+    # 本科生 30 天（BR-002）
+    assert data["due_date"] == (date(2026, 10, 1) + timedelta(days=30)).isoformat()
+
+
+def test_borrow_card_not_active(client: TestClient, session):
+    rid = _create_reader(client, "R-FROZEN")
+    _create_item(client, "BC001")
+    card_repo = BorrowCardRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
+    card = card_repo.find_active_by_reader(rid)
+    card.freeze()
+    card_repo.save(card)
+    session.commit()
+
+    resp = _borrow(client, rid, "BC001")
+    assert resp.status_code == 409
+    assert resp.json()["code"] == "CARD_NOT_ACTIVE"
+
+
+def test_borrow_limit_exceeded(client: TestClient, session):
+    rid = _create_reader(client, "R-LIMIT")
+    _create_item(client, "BC001")
+    loan_repo = LoanRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
+    for n in range(5):
+        loan = Loan(
+            id=None,
+            reader_id=rid,
+            item_id=9000 + n,
+            borrowed_at=date(2026, 10, 1),
+            due_date=date(2026, 11, 1),
+            returned_at=None,
+            operator_id=1,
+            operator_role=Role.LIBRARIAN,
+        )
+        loan_repo.save(loan)
+    session.commit()
+
+    resp = _borrow(client, rid, "BC001")
+    assert resp.status_code == 409
+    body = resp.json()
+    assert body["code"] == "BORROW_LIMIT_EXCEEDED"
+    assert body["details"]["current"] == 5
+    assert body["details"]["limit"] == 5
+
+
+def test_borrow_overdue(client: TestClient, session):
+    rid = _create_reader(client, "R-OVERDUE")
+    _create_item(client, "BC001")
+    loan_repo = LoanRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
+    loan = Loan(
+        id=None,
+        reader_id=rid,
+        item_id=8000,
+        borrowed_at=date(2026, 9, 1),
+        due_date=date(2026, 9, 20),
+        returned_at=None,
+        operator_id=1,
+        operator_role=Role.LIBRARIAN,
+    )
+    loan_repo.save(loan)
+    session.commit()
+
+    resp = _borrow(client, rid, "BC001")
+    assert resp.status_code == 409
+    assert resp.json()["code"] == "OVERDUE_LOAN_EXISTS"
+
+
+def test_borrow_item_not_available(client: TestClient):
+    rid_a = _create_reader(client, "RA")
+    _create_item(client, "BC001")
+    assert _borrow(client, rid_a, "BC001").status_code == 201
+    # 另一读者再借同一副本 → 已被借出
+    rid_b = _create_reader(client, "RB")
+    resp = _borrow(client, rid_b, "BC001")
+    assert resp.status_code == 409
+    assert resp.json()["code"] == "ITEM_NOT_AVAILABLE"
+
+
+def test_borrow_item_not_found(client: TestClient):
+    rid = _create_reader(client, "RA")
+    resp = _borrow(client, rid, "NOPE")
+    assert resp.status_code == 404
+    assert resp.json()["code"] == "NOT_FOUND"
+
+
+def test_borrow_as_reader_forbidden(client: TestClient):
+    rid = _create_reader(client, "RA")
+    _create_item(client, "BC001")
+    resp = client.post(
+        "/api/v1/loans",
+        json={"reader_id": rid, "barcode": "BC001"},
+        headers={"X-User-Id": "1"},
+    )
+    assert resp.status_code == 403
+
+
+def test_borrow_missing_reader_id(client: TestClient):
+    resp = client.post(
+        "/api/v1/loans",
+        json={"barcode": "BC001"},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert resp.status_code == 422
+
+
+# ---------- 并发用例（TC-016）：独立文件库 + 多线程 ----------
+
+@pytest.fixture
+def file_engine():
+    fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    engine, _ = create_engine_and_session(f"sqlite:///{path}")
+    Base.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+@pytest.fixture
+def file_client(file_engine):
+    SessionLocal = sessionmaker(bind=file_engine, autoflush=False, future=True)
+    seed_database(file_engine)
+
+    def _override_session():
+        sess = SessionLocal()
+        try:
+            yield sess
+        finally:
+            sess.close()
+
+    def _override_clock():
+        return FixedClock(date(2026, 10, 1))
+
+    app.dependency_overrides[get_session] = _override_session
+    app.dependency_overrides[get_clock] = _override_clock
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def test_concurrent_borrow_same_item(file_client, file_engine, monkeypatch):
+    # 说明：Starlette TestClient 的 portal 会串行化 HTTP 请求，无法真正并发复现
+    # BR-015 的状态条件更新竞争（一个请求提交后另一个才加载副本，会返回 ITEM_NOT_AVAILABLE）。
+    # 因此此处用两个线程直接调用 CirculationService（各自独立 session，落在同一文件库），
+    # 并用 monkeypatch + Barrier 让两线程都到达 try_mark_borrowed 的状态条件更新点后再同时
+    # 放行，从而确定性触发并发冲突（CONCURRENCY_CONFLICT）：先提交的 UPDATE 命中 1 行，
+    # 后提交的 UPDATE（WHERE status='AVAILABLE'）命中 0 行。
+    from src.application.circulation_service import CirculationService
+    from src.domain.common.errors import ConcurrencyConflictError
+
+    rid_a = _create_reader(file_client, "RA")
+    rid_b = _create_reader(file_client, "RB")
+    _create_item(file_client, "BC001")
+
+    SessionLocal = sessionmaker(bind=file_engine, autoflush=False, future=True)
+    clock = FixedClock(date(2026, 10, 1))
+
+    barrier = threading.Barrier(2)
+    original = LibraryItemRepositoryImpl.try_mark_borrowed
+
+    def patched_try_mark_borrowed(self, item_id, expected_version=None):
+        barrier.wait(timeout=10)  # 两线程都到达状态条件更新点再放行
+        return original(self, item_id, expected_version)
+
+    monkeypatch.setattr(
+        LibraryItemRepositoryImpl, "try_mark_borrowed", patched_try_mark_borrowed
+    )
+
+    def _borrow_svc(rid):
+        s = SessionLocal()
+        try:
+            svc = CirculationService(s, clock)
+            return svc.borrow_book(
+                operator_id=1, operator_role=Role.LIBRARIAN, reader_id=rid, barcode="BC001"
+            )
+        finally:
+            s.close()
+
+    results: dict[str, object] = {}
+
+    def _t_a() -> None:
+        try:
+            results["a"] = _borrow_svc(rid_a)
+        except Exception as e:  # noqa: BLE001
+            results["a"] = e
+
+    def _t_b() -> None:
+        try:
+            results["b"] = _borrow_svc(rid_b)
+        except Exception as e:  # noqa: BLE001
+            results["b"] = e
+
+    t1 = threading.Thread(target=_t_a)
+    t2 = threading.Thread(target=_t_b)
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+
+    ok = [r for r in (results["a"], results["b"]) if isinstance(r, Loan)]
+    errs = [r for r in (results["a"], results["b"]) if isinstance(r, Exception)]
+    assert len(ok) == 1, (ok, errs)
+    assert len(errs) == 1, (ok, errs)
+    assert isinstance(errs[0], ConcurrencyConflictError)
+
+    # DB 中该副本最多一条 ACTIVE Loan
+    item_repo = LibraryItemRepositoryImpl(DBSession(file_engine), clock)
+    item = item_repo.get_by_barcode("BC001")
+    with DBSession(file_engine) as s:
+        active = s.query(LoanORM).filter_by(item_id=item.id, status="ACTIVE").count()
+    assert active == 1

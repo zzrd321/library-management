@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse
 
 from src.application.errors import PermissionDeniedError
 from src.domain.common.errors import (
+    BorrowLimitExceeded,
     BusinessRuleViolation,
     ConcurrencyConflictError,
     ConfigurationError,
@@ -33,13 +34,21 @@ from src.domain.common.errors import (
 logger = logging.getLogger(__name__)
 
 # reason 值直接作为响应 code 的特殊业务码
-_SPECIAL_REASONS = {"DUPLICATE_KEY", "AMBIGUOUS_IDENTITY", "ACTIVE_CARD_EXISTS"}
+_SPECIAL_REASONS = {
+    "DUPLICATE_KEY",
+    "AMBIGUOUS_IDENTITY",
+    "ACTIVE_CARD_EXISTS",
+    "CARD_NOT_ACTIVE",
+    "OVERDUE_LOAN_EXISTS",
+    "ITEM_NOT_AVAILABLE",
+}
 
 # 异常类型 → 默认 (HTTP 状态码, code)
 _DEFAULT_MAP = {
     ValidationError: (400, "VALIDATION_FAILED"),
     PermissionDeniedError: (403, "PERMISSION_DENIED"),
     EntityNotFoundError: (404, "NOT_FOUND"),
+    BorrowLimitExceeded: (409, "BORROW_LIMIT_EXCEEDED"),
     BusinessRuleViolation: (409, "BUSINESS_RULE_VIOLATION"),
     ConcurrencyConflictError: (409, "CONCURRENCY_CONFLICT"),
     ConfigurationError: (500, "RULE_NOT_CONFIGURED"),

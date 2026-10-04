@@ -10,7 +10,12 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from src.api.error_handlers import register_error_handlers
-from src.api.routers import card_router, catalog_router, reader_router
+from src.api.routers import (
+    card_router,
+    catalog_router,
+    circulation_router,
+    reader_router,
+)
 
 app = FastAPI(title="Library Management System")
 
@@ -19,6 +24,7 @@ register_error_handlers(app)
 app.include_router(reader_router)
 app.include_router(card_router)
 app.include_router(catalog_router)
+app.include_router(circulation_router)
 
 
 @app.get("/health")

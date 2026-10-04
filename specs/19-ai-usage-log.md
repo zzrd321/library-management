@@ -1668,12 +1668,67 @@ pytest 175 passed（161 既有 + 14 新增：tests/integration/api/test_catalog_
 
 ---
 
+## 第 42 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-08 办理借书：LendingEligibility 领域服务 + CirculationService.borrow_book + 借书 Controller + DTO）
+
+### 输入 Prompt 摘要
+
+实现 T-08：LendingEligibility 纯函数领域服务（check(reader, card, loans, policy, today) 顺序校验 ①借阅证可借 card.is_borrowable() ②额度未超 policy.within_limit(reader.current_loan_count(loans)) ③无超期未还 reader.has_overdue(loans, today)，返回 EligibilityResult(allowed, reason, details)，不抛异常，由调用方转异常）；CirculationService.borrow_book（require_role(LIBRARIAN|SYSTEM_ADMIN) → 加载 Reader/有效证/副本/该读者 ACTIVE Loan/BorrowPolicy → LendingEligibility.check 转抛具体异常 → 副本 status 非 AVAILABLE 抛 ItemNotAvailable → Loan.create（due_date=today+policy.loan_days）→ item.mark_borrowed → 单事务 try_mark_borrowed 先、loan_repo.save 后、commit；try_mark_borrowed 返回 False 抛 ConcurrencyConflictError → rollback；规则缺失 ConfigurationError）；Controller POST /api/v1/loans 仅做 DTO 语法校验 + str→枚举转换 + 调用单一服务方法 + 序列化；LoanView.item_barcode 取自请求体 barcode。
+
+### Agent 修改文件
+
+- `src/domain/service/lending_eligibility.py`（新建，纯函数领域服务：EligibilityResult + LendingEligibility.check）
+- `src/domain/service/__init__.py`（追加 LendingEligibility 导出）
+- `src/application/circulation_service.py`（新建，CirculationService.borrow_book）
+- `src/application/__init__.py`（追加 CirculationService 导出）
+- `src/api/schemas/circulation.py`（新建，BorrowRequest / LoanView）
+- `src/api/schemas/__init__.py`（追加借书 DTO 导出）
+- `src/api/routers/circulation.py`（新建，借书 Controller：POST /api/v1/loans）
+- `src/api/routers/__init__.py`（导出 circulation_router）
+- `src/main.py`（装配 circulation_router）
+- `src/api/error_handlers.py`（扩展 4 个业务异常码：CARD_NOT_ACTIVE / BORROW_LIMIT_EXCEEDED / OVERDUE_LOAN_EXISTS / ITEM_NOT_AVAILABLE）
+- `tests/unit/domain/service/test_lending_eligibility.py`（新建，5 条纯函数单测）
+- `tests/integration/api/test_circulation_api.py`（新建，9 条 API 集成测试，含并发用例）
+
+### 输出摘要
+
+T-08 完成：
+
+- LendingEligibility 纯函数领域服务（三项校验：证 → 额度 → 超期），不依赖 Repository/Session/Clock，可脱离 Web 框架单测；check 返回 EligibilityResult，由 CirculationService 按 reason 转抛具体领域异常。
+- CirculationService.borrow_book：单事务（try_mark_borrowed 先、loan_repo.save 后、commit；异常 rollback 后重抛），try_mark_borrowed 状态条件 UPDATE 失败即抛 ConcurrencyConflictError（BR-015）；权限校验在应用服务层（BR-016）。
+- 4 处偏离（均合理，已与用户确认）：
+  ① `error_handlers.py` 扩展：新增 CARD_NOT_ACTIVE / BORROW_LIMIT_EXCEEDED / OVERDUE_LOAN_EXISTS / ITEM_NOT_AVAILABLE 四个业务码（BorrowLimitExceeded 类映射置于 BusinessRuleViolation 之前；其余 3 个 reason 计入 `_SPECIAL_REASONS`）。理由：规格测试要求独立 409 code，而 `BorrowLimitExceeded` 的 `details` 无 `reason`（其定义在禁改的 `src/domain/common/errors.py`）。
+  ② 并发测试用线程 + Barrier 直调 Service：Starlette TestClient 的 portal 会串行化 HTTP 请求，无法真实并发复现竞争，故两个线程直接调用 CirculationService（各独立 session，落在独立文件库），并用 monkeypatch + Barrier 让两线程都到达 try_mark_borrowed 的状态条件更新点后再同时放行，确定性触发 CONCURRENCY_CONFLICT，且 DB 中该副本恰有 1 条 ACTIVE Loan。
+  ③ `try_mark_borrowed(item.id)` 省略 expected_version：LibraryItem 领域实体未暴露 version（禁改 domain/model），传 None 跳过版本校验，并发安全仍由状态条件 UPDATE 保证。
+  ④ 先 try_mark_borrowed 再 loan_repo.save：若并发冲突，Loan 尚未落库，回滚代价更小。
+
+### 人工审查结果
+
+用户验证通过（T-08 验证通过，四处偏离均合理）。
+
+### 测试结果
+
+pytest 189 passed（175 既有 + 14 新增：tests/unit/domain/service/test_lending_eligibility 5、tests/integration/api/test_circulation_api 9）；5 项 grep/import 自检通过（H.2 src/domain 无 fastapi、H.3 repositories 无 session.commit/rollback、H.4 routers/circulation.py 无 status/limit/exists/count/overdue 业务分支、H.5 circulation_service 含 require_role/PermissionDeniedError、H.6 git status 仅允许文件 + 19-ai-usage-log.md 变动）。
+
+### Git 提交
+
+待本次 commit（complete T-08 borrow book use case）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 41 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（10） |
+| 累计使用次数 | 42 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（11） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；尚未进入 circulation/reservation/fine 业务实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；尚未进入 reservation/fine 业务实现阶段 |

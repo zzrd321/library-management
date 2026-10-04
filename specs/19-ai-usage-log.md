@@ -1943,12 +1943,56 @@ pytest 241 passed（226 既有 + 15 新增：test_policy_api 7、test_admin_api 
 
 ---
 
+## 第 47 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+测试完善（T-13：覆盖 specs/15-test-plan.md 的 TC-001~TC-018，补充集成测试层缺失项）
+
+### 输入 Prompt 摘要
+
+实现 T-13 阶段 1 覆盖分析 + 阶段 2 补充测试：先输出 TC-001~TC-018 覆盖矩阵（单元 8 + 集成 10），结论 TC-015 缺规则缺失回滚、TC-018 集成触发缺失、TC-014 分散覆盖；阶段 2 按用户裁决：① TC-015 规则缺失回滚 → test_fine_calculate_api 追加 test_calculate_rule_not_configured_rolls_back（删 CHINESE_BOOK 规则 → 500 RULE_NOT_CONFIGURED + 回滚无罚款）；② TC-014 权限矩阵 → 新建 test_permission_matrix.py 参数化覆盖所有端点越权 + 无身份头 + 多身份头冲突；③ TC-018 持久化集成（采纳裁决 1 变体）→ 新建 test_reservation_release.py 验证 release_expired 经真实 SQLite 落 READY(expired)+WAITING → 加载 → 领域处理 → 持久化 → CANCELLED + 下一位 READY + 无罚款；TC-001/TC-002 按裁决 2 不补纯 mock 单测（集成端到端已覆盖，属有意层级提升）。遗留项：BR-010 release_expired 在 src 中无调用入口（14-api-spec 未定义端点）。
+
+### Agent 修改文件
+
+- `tests/integration/api/test_fine_calculate_api.py`（追加 test_calculate_rule_not_configured_rolls_back，TC-015 规则缺失回滚）
+- `tests/integration/api/test_permission_matrix.py`（新建，TC-014 参数化权限矩阵 14 例）
+- `tests/integration/repositories/test_reservation_release.py`（新建，TC-018 保留期超时释放持久化集成）
+
+### 输出摘要
+
+T-13 补充测试完成（仅改动 tests/，未触动 src/）：
+
+- TC-015：补「FineRule 未配置 → 结算返回 500 RULE_NOT_CONFIGURED 且事务回滚、不产生罚款记录」集成断言。
+- TC-014：新增参数化权限矩阵，集中覆盖借书/办证/规则维护/查询他人/添加管理员/罚款查询与结算/编目/冒用预约等越权路径 + 缺失身份头(403) + 多身份头冲突(400 AMBIGUOUS_IDENTITY)。
+- TC-018：新增持久化层集成测试，验证 ReservationQueue.release_expired 经真实 SQLite 的「领域逻辑 + 持久化闭环」（READY 超时 → CANCELLED、下一位 WAITING → READY 且保留期 +3 天、mapper 回读一致、无罚款）；集成触发入口仍为遗留项。
+- TC-001/TC-002：维持既有集成测试覆盖（端到端 HTTP，比计划的单元测试层更完整），属有意的层级提升，非遗漏。
+- 覆盖结论：TC-001~TC-018 全部有对应测试（TC-016 并发断言完整；TC-018 领域 + 持久化已覆盖，仅 HTTP 触发入口缺失）。
+
+### 人工审查结果
+
+待人工审查（T-13 补充测试，用户尚未给出审查意见）。
+
+### 测试结果
+
+pytest 257 passed（242 既有 + 15 新增：test_fine_calculate_api 1、test_permission_matrix 14 个参数化用例、test_reservation_release 1）；自检：git status 仅 tests/ 三文件 + 19-ai-usage-log.md 变动，未触动 src/ 与 specs/ 基线。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 46 |
+| 累计使用次数 | 47 |
 | 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（13） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过；第 43 次使用（T-10 预约图书）待人工审查，暂无问题记录；第 44 次使用（T-09 办理还书 + 修正 library_items.status CHECK 基线缺陷）待人工审查，暂无问题记录；第 45 次使用（T-11 查询借阅信息 + 未缴罚款查询）待人工审查，暂无问题记录；第 46 次使用（T-12 管理员权限 + 手动结算罚款）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；预约领域服务/应用服务/Controller/DTO 已于 T-10 落地（ReservationQueue 纯函数领域服务 + ReservationService.create_reservation 单事务 + 数据归属校验，pytest 207 passed）；办理还书应用服务/Controller/DTO 与逾期罚款生成/到书分配已于 T-09 落地（CirculationService.return_book 单事务 + FineCalculator 罚款 + ReservationQueue.allocate 到书分配 + 修正 library_items.status CHECK 基线缺陷使 RESERVED 可持久化，pytest 217 passed）；查询借阅信息与未缴罚款查询已于 T-11 落地（CirculationService.list_loans + FineService.list_unpaid + LoanSummaryView/LoanListView + FineView/FineListView + 偏离①新增 LoanRepository.find_by_reader，pytest 226 passed）；管理员权限与手动结算罚款已于 T-12 落地（PolicyService.save_borrow_policy/save_fine_rule + AdminService.add_librarian + FineService.calculate + LibrarianRepository 补齐 T-03b 遗漏 + 偏离③error_handlers 加 LOAN_NOT_RETURNED，pytest 241 passed） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过；第 43 次使用（T-10 预约图书）待人工审查，暂无问题记录；第 44 次使用（T-09 办理还书 + 修正 library_items.status CHECK 基线缺陷）待人工审查，暂无问题记录；第 45 次使用（T-11 查询借阅信息 + 未缴罚款查询）待人工审查，暂无问题记录；第 46 次使用（T-12 管理员权限 + 手动结算罚款）待人工审查，暂无问题记录；第 47 次使用（T-13 测试完善 TC-001~TC-018）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；预约领域服务/应用服务/Controller/DTO 已于 T-10 落地（ReservationQueue 纯函数领域服务 + ReservationService.create_reservation 单事务 + 数据归属校验，pytest 207 passed）；办理还书应用服务/Controller/DTO 与逾期罚款生成/到书分配已于 T-09 落地（CirculationService.return_book 单事务 + FineCalculator 罚款 + ReservationQueue.allocate 到书分配 + 修正 library_items.status CHECK 基线缺陷使 RESERVED 可持久化，pytest 217 passed）；查询借阅信息与未缴罚款查询已于 T-11 落地（CirculationService.list_loans + FineService.list_unpaid + LoanSummaryView/LoanListView + FineView/FineListView + 偏离①新增 LoanRepository.find_by_reader，pytest 226 passed）；管理员权限与手动结算罚款已于 T-12 落地（PolicyService.save_borrow_policy/save_fine_rule + AdminService.add_librarian + FineService.calculate + LibrarianRepository 补齐 T-03b 遗漏 + 偏离③error_handlers 加 LOAN_NOT_RETURNED，pytest 241 passed）；测试完善（TC-001~TC-018 全覆盖）已于 T-13 落地（pytest 257 passed：新增 test_permission_matrix 参数化 14 例、test_fine_calculate_api 补 1 例、test_reservation_release 1 例；遗留 BR-010 release_expired 触发入口在 src 中未实现，14-api-spec 未定义该端点） |

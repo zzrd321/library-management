@@ -13,6 +13,8 @@ from fastapi.testclient import TestClient
 from src.domain.common.enums import LoanStatus, Role
 from src.domain.model import Loan
 from src.infrastructure.clock import FixedClock
+from src.infrastructure.orm_models.fine_record import FineRecordORM
+from src.infrastructure.orm_models.fine_rule import FineRuleORM
 from src.infrastructure.repositories.library_item_repository import (
     LibraryItemRepositoryImpl,
 )
@@ -176,3 +178,28 @@ def test_calculate_forbidden_for_reader(client: TestClient):
     )
     assert r.status_code == 403
     assert r.json()["code"] == "PERMISSION_DENIED"
+
+
+def test_calculate_rule_not_configured_rolls_back(client: TestClient, session):
+    """TC-015 规则缺失场景：未配置 FineRule → 500 RULE_NOT_CONFIGURED，
+    且事务回滚、不产生任何罚款记录（BR-017 / 配置缺失回滚）。"""
+    rid = _create_reader(client, "C-R5")
+    _create_item(client, "CBC5")
+    loan_id = _make_returned_overdue_loan(
+        session, "CBC5", rid, date(2026, 9, 20), date(2026, 10, 1)
+    )
+    # 删除该 item_type 的罚款规则（模拟未配置）
+    deleted = session.query(FineRuleORM).filter_by(item_type="CHINESE_BOOK").delete()
+    session.commit()
+    assert deleted >= 1
+
+    r = client.post(
+        "/api/v1/fines/calculate",
+        json={"loan_id": loan_id},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 500, r.text
+    assert r.json()["code"] == "RULE_NOT_CONFIGURED"
+
+    # 事务回滚：未产生任何罚款记录
+    assert session.query(FineRecordORM).filter_by(loan_id=loan_id).count() == 0

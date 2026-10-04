@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from src.api.dependencies import get_clock, get_session, require_role
-from src.api.schemas.circulation import BorrowRequest, LoanView
+from src.api.schemas.circulation import BorrowRequest, LoanView, ReturnRequest, ReturnView
 from src.application.circulation_service import CirculationService
 from src.domain.common.enums import Role
 from src.infrastructure.clock import Clock
@@ -39,4 +39,31 @@ def borrow_book(
         item_barcode=payload.barcode,
         due_date=loan.due_date.isoformat(),
         operator_id=loan.operator_id,
+    )
+
+
+@router.post("/{loan_id}/return", status_code=200, response_model=ReturnView)
+def return_book(
+    loan_id: int,
+    payload: ReturnRequest,
+    operator: tuple[int, Role] = Depends(require_role(Role.LIBRARIAN, Role.SYSTEM_ADMIN)),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> ReturnView:
+    operator_id, operator_role = operator
+    service = CirculationService(session, clock)
+    loan, fine_record, allocated, _ = service.return_book(
+        operator_id=operator_id,
+        operator_role=operator_role,
+        reader_id=payload.reader_id,
+        loan_id=loan_id,
+    )
+    return ReturnView(
+        returned_at=loan.returned_at.isoformat(),
+        overdue_days=loan.overdue_days(loan.returned_at) if loan.returned_at else 0,
+        fine_amount=float(fine_record.amount.as_yuan()) if fine_record else 0.0,
+        fine_status=fine_record.status if fine_record else None,
+        item_disposition=(
+            "AVAILABLE" if allocated is None else f"RESERVED_TO:{allocated.reader_id}"
+        ),
     )

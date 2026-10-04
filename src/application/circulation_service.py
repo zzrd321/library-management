@@ -9,10 +9,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from src.application.errors import PermissionDeniedError
-from src.domain.common.enums import ItemStatus, Role
+from src.domain.common.enums import FineStatus, ItemStatus, LoanStatus, Role
 from src.domain.common.errors import (
     BorrowLimitExceeded,
+    BusinessRuleViolation,
     CardNotActiveError,
     ConcurrencyConflictError,
     ConfigurationError,
@@ -20,14 +23,18 @@ from src.domain.common.errors import (
     ItemNotAvailable,
     OverdueLoanExists,
 )
-from src.domain.model import Loan
-from src.domain.service import LendingEligibility
+from src.domain.model import FineRecord, Loan, Reservation
+from src.domain.service import FineCalculator, LendingEligibility, ReservationQueue
 from src.infrastructure.clock import Clock
 from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
 from src.infrastructure.repositories.borrow_policy_repository import BorrowPolicyRepositoryImpl
+from src.infrastructure.repositories.book_title_repository import BookTitleRepositoryImpl
+from src.infrastructure.repositories.fine_record_repository import FineRecordRepositoryImpl
+from src.infrastructure.repositories.fine_rule_repository import FineRuleRepositoryImpl
 from src.infrastructure.repositories.library_item_repository import LibraryItemRepositoryImpl
 from src.infrastructure.repositories.loan_repository import LoanRepositoryImpl
 from src.infrastructure.repositories.reader_repository import ReaderRepositoryImpl
+from src.infrastructure.repositories.reservation_repository import ReservationRepositoryImpl
 
 
 class CirculationService:
@@ -39,6 +46,10 @@ class CirculationService:
         self._item_repo = LibraryItemRepositoryImpl(session, clock)
         self._loan_repo = LoanRepositoryImpl(session, clock)
         self._policy_repo = BorrowPolicyRepositoryImpl(session, clock)
+        self._title_repo = BookTitleRepositoryImpl(session, clock)
+        self._reservation_repo = ReservationRepositoryImpl(session, clock)
+        self._fine_rule_repo = FineRuleRepositoryImpl(session, clock)
+        self._fine_record_repo = FineRecordRepositoryImpl(session, clock)
 
     def borrow_book(
         self,
@@ -123,3 +134,97 @@ class CirculationService:
             self._session.rollback()
             raise
         return saved_loan
+
+    def return_book(
+        self,
+        operator_id: int,
+        operator_role: Role,
+        reader_id: int,
+        loan_id: int,
+    ) -> "tuple[Loan, Optional[FineRecord], Optional[Reservation], ItemStatus]":
+        """办理还书（UC-012）。
+
+        同事务：加载 Loan → 归还（return_item）→ 逾期罚款（FineCalculator）→
+        副本归还上架（mark_available）→ 到书分配（ReservationQueue.allocate） → commit。
+        借阅证挂失/冻结/注销仍允许归还（BR-012）。返回 (loan, fine_record, allocated, item.status)。
+        """
+        # 1. 权限校验（应用服务层，BR-016 / NFR-003）
+        if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError(
+                "only LIBRARIAN or SYSTEM_ADMIN can process a return"
+            )
+
+        # 2. 加载 Loan（不存在 → EntityNotFoundError）
+        loan = self._loan_repo.get_by_id(loan_id)
+        if loan is None:
+            raise EntityNotFoundError(f"loan {loan_id} not found")
+
+        # 3. 已归还 → 业务规则冲突（LOAN_ALREADY_RETURNED）
+        if loan.status == LoanStatus.RETURNED:
+            raise BusinessRuleViolation(
+                "loan already returned", details={"reason": "LOAN_ALREADY_RETURNED"}
+            )
+
+        # 4. 加载副本（不存在或已剔除 → EntityNotFoundError）
+        item = self._item_repo.get_by_id(loan.item_id)
+        if item is None:
+            raise EntityNotFoundError(f"item {loan.item_id} not found")
+
+        # 5. 数据归属校验：loan.reader_id 必须与请求 reader_id 一致
+        if loan.reader_id != reader_id:
+            raise PermissionDeniedError("loan does not belong to the given reader")
+
+        # 6. 归还（借阅证状态不参与校验，BR-012）；operator 仅作非 None 校验，
+        #    还书经办人不落库，Loan 的 operator_id/operator_role 保持借书时经办人不变。
+        today = self._clock.today()
+        loan.return_item(today, operator_id)
+
+        # 7. 逾期罚款（days > 0 才计算）
+        fine_record: Optional[FineRecord] = None
+        days = loan.overdue_days(today)
+        if days > 0:
+            rule = self._fine_rule_repo.get_by_item_type(item.item_type())
+            if rule is None:
+                raise ConfigurationError(
+                    f"no fine rule configured for item_type {item.item_type().value}"
+                )
+            amount = FineCalculator.calculate(loan, today, rule)
+            if amount is not None:
+                fine_record = FineRecord(
+                    id=None,
+                    loan_id=loan.id,
+                    reader_id=loan.reader_id,
+                    item_type=item.item_type(),
+                    overdue_days=days,
+                    daily_rate=rule.daily_rate,
+                    amount=amount,
+                    status=FineStatus.UNPAID,
+                    created_at=today,
+                )
+
+        # 8. 副本归还上架（BORROWED → AVAILABLE）。
+        #    注：allocate 内部 mark_reserved 要求 AVAILABLE，而归还时 item 为 BORROWED，
+        #    故必须先 mark_available 再 allocate（状态机前置修正，不改变业务规则）。
+        item.mark_available()
+        now = self._clock.now()
+        allocated: Optional[Reservation] = None
+        title = self._title_repo.get_by_id(item.title_id)
+        if title is not None:
+            reservations = self._reservation_repo.find_active_by_title(item.title_id)
+            allocated = ReservationQueue.allocate(title, reservations, item, now)
+        # allocated 为 None → 副本保持 AVAILABLE；非 None → allocate 已 mark_reserved
+
+        # 9. 单事务（异常 rollback）
+        try:
+            self._loan_repo.save(loan)
+            if fine_record is not None:
+                self._fine_record_repo.save(fine_record)
+            if allocated is not None:
+                self._reservation_repo.save(allocated)
+            self._item_repo.save(item)
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
+        return loan, fine_record, allocated, item.status

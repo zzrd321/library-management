@@ -23,6 +23,7 @@ from src.infrastructure import orm_models  # noqa: F401  注册全部表
 from src.infrastructure.clock import FixedClock
 from src.infrastructure.db import Base, create_engine_and_session
 from src.infrastructure.orm_models.loan import LoanORM
+from src.infrastructure.orm_models.reservation import ReservationORM
 from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
 from src.infrastructure.repositories.library_item_repository import LibraryItemRepositoryImpl
 from src.infrastructure.repositories.loan_repository import LoanRepositoryImpl
@@ -44,7 +45,7 @@ def _create_reader(client: TestClient, reader_no: str) -> int:
     return rid
 
 
-def _create_item(client: TestClient, barcode: str, item_type: str = "CHINESE_BOOK") -> None:
+def _create_item(client: TestClient, barcode: str, item_type: str = "CHINESE_BOOK") -> int:
     t = client.post(
         "/api/v1/titles",
         json={
@@ -65,6 +66,7 @@ def _create_item(client: TestClient, barcode: str, item_type: str = "CHINESE_BOO
         headers={"X-Librarian-Id": "1"},
     )
     assert i.status_code == 201, i.text
+    return tid
 
 
 def _borrow(client: TestClient, reader_id: int, barcode: str) -> TestClient:
@@ -188,6 +190,168 @@ def test_borrow_missing_reader_id(client: TestClient):
         headers={"X-Librarian-Id": "1"},
     )
     assert resp.status_code == 422
+
+
+# ---------- 还书用例（UC-012 / FR-012；TC-008~010、TC-017、BR-012） ----------
+
+def _make_overdue_loan(session, barcode: str, reader_id: int, due_date: date) -> int:
+    """方式 A：直接落一条 ACTIVE Loan（due_date < today），并同步将副本置 BORROWED，
+    使 return_book 内 item.mark_available() 的前置状态合法（归还时 item 为 BORROWED）。"""
+    from src.infrastructure.repositories.loan_repository import LoanRepositoryImpl
+
+    clock = FixedClock(date(2026, 10, 1))
+    item_repo = LibraryItemRepositoryImpl(session, clock)
+    item = item_repo.get_by_barcode(barcode)
+    loan_repo = LoanRepositoryImpl(session, clock)
+    loan = Loan(
+        id=None,
+        reader_id=reader_id,
+        item_id=item.id,
+        borrowed_at=date(2026, 9, 1),
+        due_date=due_date,
+        returned_at=None,
+        operator_id=1,
+        operator_role=Role.LIBRARIAN,
+    )
+    saved_loan = loan_repo.save(loan)
+    item.mark_borrowed()
+    item_repo.save(item)
+    session.commit()
+    return saved_loan.id
+
+
+def test_return_success_no_fine(client):
+    rid = _create_reader(client, "R-RET-OK")
+    _create_item(client, "BC201")
+    loan_id = _borrow(client, rid, "BC201").json()["loan_id"]
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["overdue_days"] == 0
+    assert data["fine_amount"] == 0.0
+    assert data["fine_status"] is None
+    assert data["item_disposition"] == "AVAILABLE"
+
+
+def test_return_overdue_generates_fine(client, session):
+    rid = _create_reader(client, "R-RET-OVD")
+    _create_item(client, "BC202")
+    loan_id = _make_overdue_loan(session, "BC202", rid, date(2026, 9, 20))
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["overdue_days"] == 11  # (2026-10-01 - 2026-09-20)
+    assert data["fine_amount"] == 2.20  # 11 天 * 0.20 元/天
+    assert data["fine_status"] == "UNPAID"
+    assert data["item_disposition"] == "AVAILABLE"
+
+
+def test_return_overdue_capped(client, session):
+    rid = _create_reader(client, "R-RET-CAP")
+    _create_item(client, "BC203")
+    loan_id = _make_overdue_loan(
+        session, "BC203", rid, date(2026, 10, 1) - timedelta(days=400)
+    )
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["fine_amount"] == 50.00  # BR-004 封顶 50.00
+
+
+def test_return_duplicate_rejected(client):
+    rid = _create_reader(client, "R-RET-DUP")
+    _create_item(client, "BC204")
+    loan_id = _borrow(client, rid, "BC204").json()["loan_id"]
+    first = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert first.status_code == 200
+    second = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert second.status_code == 409
+    assert second.json()["code"] == "LOAN_ALREADY_RETURNED"
+
+
+def test_return_loan_not_found(client):
+    r = client.post(
+        "/api/v1/loans/999999/return",
+        json={"reader_id": 1},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 404
+    assert r.json()["code"] == "NOT_FOUND"
+
+
+def test_return_as_reader_forbidden(client):
+    rid = _create_reader(client, "R-RET-RD")
+    _create_item(client, "BC205")
+    loan_id = _borrow(client, rid, "BC205").json()["loan_id"]
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-User-Id": "1"},
+    )
+    assert r.status_code == 403
+
+
+def test_return_allocates_to_waiting_reservation(client, session):
+    rid_a = _create_reader(client, "R-RET-A")
+    rid_b = _create_reader(client, "R-RET-B")
+    tid = _create_item(client, "BC206")
+    loan_id = _borrow(client, rid_a, "BC206").json()["loan_id"]
+    # 造一条有效预约（标题下无 AVAILABLE 副本，因刚借出）
+    resv = client.post(
+        "/api/v1/reservations",
+        json={"title_id": tid, "reader_id": rid_b},
+        headers={"X-User-Id": str(rid_b)},
+    )
+    assert resv.status_code == 201, resv.text
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid_a},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["item_disposition"] == f"RESERVED_TO:{rid_b}"
+    # DB 中该预约变 READY（BR-009/010 FIFO 到书分配）
+    orm = session.query(ReservationORM).filter_by(reader_id=rid_b, title_id=tid).one()
+    assert orm.status == "READY"
+
+
+def test_return_succeeds_when_card_frozen(client, session):
+    # BR-012 / UC-012 备选流 3a：借阅证冻结仍允许归还
+    rid = _create_reader(client, "R-RET-FRZ")
+    _create_item(client, "BC207")
+    loan_id = _borrow(client, rid, "BC207").json()["loan_id"]
+    card_repo = BorrowCardRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
+    card = card_repo.find_active_by_reader(rid)
+    card.freeze()
+    card_repo.save(card)
+    session.commit()
+    r = client.post(
+        f"/api/v1/loans/{loan_id}/return",
+        json={"reader_id": rid},
+        headers={"X-Librarian-Id": "1"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["item_disposition"] == "AVAILABLE"
 
 
 # ---------- 并发用例（TC-016）：独立文件库 + 多线程 ----------

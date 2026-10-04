@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from src.domain.common.enums import FineStatus
+
 
 class BorrowRequest(BaseModel):
     reader_id: int
@@ -20,3 +22,15 @@ class LoanView(BaseModel):
     item_barcode: str
     due_date: str
     operator_id: int
+
+
+class ReturnRequest(BaseModel):
+    reader_id: int
+
+
+class ReturnView(BaseModel):
+    returned_at: str
+    overdue_days: int
+    fine_amount: float
+    fine_status: FineStatus | None
+    item_disposition: str

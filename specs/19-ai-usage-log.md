@@ -1623,12 +1623,57 @@ pytest 161 passed（151 既有 + 10 新增：tests/integration/api/test_reader_a
 
 ---
 
+## 第 41 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-07 图书标题与馆藏管理：CatalogService + CatalogController + DTO）
+
+### 输入 Prompt 摘要
+
+实现 T-07：CatalogService.create_title（require_role(LIBRARIAN|SYSTEM_ADMIN) → 构造 BookTitle（id=None, deleted=False）→ 单事务持久化）；add_item（require_role → 加载 BookTitle（不存在 → EntityNotFoundError）→ item_type 与标题一致校验 → language 与 item_type 一致性校验（THESIS 不需要 language）→ barcode 全局唯一（DUPLICATE_KEY）→ LibraryItemFactory 按 item_type 构造 Book/Magazine/Thesis（初始 AVAILABLE）→ 持久化）；search_titles（require_role(READER|LIBRARIAN|SYSTEM_ADMIN) → find_by_keyword → 逐标题 find_available_by_title 统计 available_count）；TitleView 采用方案 A（不含 status）；Controller 仅做 str→枚举类型转换与序列化，无业务分支。
+
+### Agent 修改文件
+
+- `src/application/catalog_service.py`（新建，CatalogService）
+- `src/application/__init__.py`（追加 CatalogService 导出）
+- `src/api/schemas/catalog.py`（新建，CreateTitleRequest / TitleView / AddItemRequest / ItemView / TitleSearchResult / TitleListView）
+- `src/api/schemas/__init__.py`（追加编目 DTO 导出）
+- `src/api/routers/catalog.py`（新建，catalog Controller：POST /api/v1/titles、POST /api/v1/titles/{id}/items、GET /api/v1/titles）
+- `src/api/routers/__init__.py`（导出 catalog_router）
+- `src/main.py`（装配 catalog_router）
+- `tests/integration/api/test_catalog_api.py`（新建，14 条用例）
+
+### 输出摘要
+
+T-07 完成：CatalogService 落地（事务边界在应用服务，save → session.commit，异常 rollback 后重抛）。Controller 仅做 DTO 语法校验 + str→枚举类型转换 + 调用单一服务方法 + 序列化，无业务规则判断（满足 H.4 grep 约束）；业务校验（item_type 一致性、language 一致性、barcode 唯一、权限）全部在应用服务层。TitleView 与 TitleSearchResult 不含 status 字段（采用方案 A）。
+
+规格不一致记录：发现 14-api-spec.md §2.9 与 05-domain-model.md §3.5 存在 BookTitle status 字段的不一致（已采用方案 A：TitleView 不含 status），以及 T-07 Prompt 的 test 12 举例数值笔误（已在测试中调整数据匹配）。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+pytest 175 passed（161 既有 + 14 新增：tests/integration/api/test_catalog_api 14）；4 项 grep/import 自检通过（H.2 src/domain 无 fastapi、H.3 repositories 无 session.commit/rollback、H.4 routers 无 status/limit/exists/count 业务分支、H.5 git status 仅允许文件变动）。
+
+### Git 提交
+
+[master 2061cd2] complete T-07 catalog management（8 files changed, 594 insertions(+), 3 deletions(-)）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 40 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（9） |
+| 累计使用次数 | 41 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（10） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；尚未进入 catalog/circulation/reservation/fine 业务实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；尚未进入 circulation/reservation/fine 业务实现阶段 |

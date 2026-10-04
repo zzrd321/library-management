@@ -1352,12 +1352,74 @@ T-02c 完成：工厂封装分类→子类构造逻辑（避免分支散落、�
 
 ---
 
+## 第 36 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-03a ORM 模型 + Mapper + 建表 DDL + 3 条部分唯一索引）
+
+### 输入 Prompt 摘要
+
+实现 T-03a：在 src/infrastructure/orm_models/* 落地 11 张表 ORM（readers / borrow_cards / librarians / system_admins / book_titles / library_items / loans / reservations / borrow_policies / fine_rules / fine_records），单表继承映射读者与馆藏副本；3 条部分唯一索引（uq_cards_active_reader / uq_loans_active_item / uq_reservations_active）用 Index(..., sqlite_where=text(...)) 放入 __table_args__；在 src/infrastructure/mappers/* 实现 8 个 ORM↔领域实体双向 Mapper（reader / library_item 经 Factory 按判别列重建子类，其余直接映射），金额 int 分↔Money、ISO 字符串↔date/datetime、TEXT↔Enum、int↔bool。约束：仅改 infrastructure/orm_models/*、infrastructure/mappers/*、tests/integration/infrastructure/*；禁止改 src/domain/**；允许 import sqlalchemy；不实现 Repository 方法体（T-03b）与应用服务/路由/种子；不实现 BorrowPolicy/FineRule 实体。
+
+### Agent 修改文件
+
+- `src/infrastructure/orm_models/__init__.py`（新建，集中导出 11 表 ORM）
+- `src/infrastructure/orm_models/reader.py`（新建，单表继承 + reader_category CHECK）
+- `src/infrastructure/orm_models/borrow_card.py`（新建，含 uq_cards_active_reader 部分唯一索引）
+- `src/infrastructure/orm_models/librarian.py`（新建）
+- `src/infrastructure/orm_models/system_admin.py`（新建）
+- `src/infrastructure/orm_models/book_title.py`（新建，item_type 可空 + CHECK）
+- `src/infrastructure/orm_models/library_item.py`（新建，单表继承 + 3 条 CHECK）
+- `src/infrastructure/orm_models/loan.py`（新建，含 uq_loans_active_item 部分唯一索引）
+- `src/infrastructure/orm_models/reservation.py`（新建，含 uq_reservations_active 部分唯一索引）
+- `src/infrastructure/orm_models/borrow_policy.py`（新建，建表，mapper 延后）
+- `src/infrastructure/orm_models/fine_rule.py`（新建，建表，mapper 延后）
+- `src/infrastructure/orm_models/fine_record.py`（新建）
+- `src/infrastructure/mappers/__init__.py`（新建，集中再导出 8 个 Mapper）
+- `src/infrastructure/mappers/reader_mapper.py`（新建）
+- `src/infrastructure/mappers/library_item_mapper.py`（新建）
+- `src/infrastructure/mappers/borrow_card_mapper.py`（新建）
+- `src/infrastructure/mappers/book_title_mapper.py`（新建，不 eager 集合）
+- `src/infrastructure/mappers/loan_mapper.py`（新建）
+- `src/infrastructure/mappers/reservation_mapper.py`（新建）
+- `src/infrastructure/mappers/fine_record_mapper.py`（新建）
+- `src/infrastructure/mappers/staff_mapper.py`（新建）
+- `tests/integration/infrastructure/conftest.py`（新建，本地 conftest 导入 orm_models 注册表）
+- `tests/integration/infrastructure/test_orm_schema.py`（新建，11 表/约束/3 索引）
+- `tests/integration/infrastructure/test_partial_unique_indexes.py`（新建，6 个并发安全用例）
+- `tests/integration/infrastructure/test_mappers.py`（新建，10 个双向转换用例）
+
+### 输出摘要
+
+T-03a 完成：11 张表 ORM 全部对齐 specs/13-database-design.md §2 字段与 CHECK；3 条部分唯一索引经 sqlite_master sql 验证谓词正确；8 个 Mapper 经 Factory / 直接映射实现 ORM↔领域双向转换，STI 判别列重建子类且无关子类列置 NULL（§7.3），BookTitle 不 eager 加载集合（D-修正3）。`db.py` 未改动。
+
+针对用户四处调整：(1) D-defaults-A：时间戳列（registered_at/issued_at/updated_at/created_at 等）不设 Python 默认值，仅 version 保留 default=0，生成时机归 T-03b Repository 注入 Clock；(2) D-sti 修正2：Reader/LibraryItem 经 Factory 重建时透传 id=orm.id；(3) D-修正3：book_title_mapper 仅映射标题自身字段，items=[]/reservations=[]；(4) D-修正4 选方案 B：根 tests/conftest.py 不在本任务允许改动范围，故用子树本地 conftest 覆盖并导入 orm_models，T-03b repository 测试将复用同子树 conftest。policy_mapper（BorrowPolicy/FineRule）因领域实体归 T-04/T-05 且 domain 冻结，按 D-policy 延后，仅建两张 ORM 表。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+`pytest -v`：84 passed（既有 63 个；本任务新增 21 个：test_orm_schema 5 个、test_partial_unique_indexes 6 个、test_mappers 10 个）。禁止依赖检查：src/domain 无 sqlalchemy/fastapi 引用。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 35 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（4） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个 factory/repository 单测），`pytest -v` 63 passed（/health 冒烟测试 + common/model/factory/repository 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |
+| 累计使用次数 | 36 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（5） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed（/health 冒烟测试 + common/model/factory/repository 单测 + infrastructure 集成测试 21 个）；尚未进入 Repository 方法体实现（T-03b）与业务逻辑实现阶段 |

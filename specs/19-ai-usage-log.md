@@ -1301,14 +1301,63 @@ T-02b 完成：领域实体与状态机就绪，状态转换全部封装于实�
 
 待提交（用户确认中，尚未 commit）。
 
+## 第 35 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-02c 工厂与 Repository 抽象接口）
+
+### 输入 Prompt 摘要
+
+实现 T-02c：在 src/domain/factory.py 落地 ReaderFactory / LibraryItemFactory 两个无状态工厂；在 src/domain/repository/ 下定义 9 个 Repository 抽象接口（Reader/BorrowCard/BookTitle/LibraryItem/Loan/Reservation/FineRecord/BorrowPolicy/FineRule）。工厂按 ReaderCategory→StudentReader/TeacherReader、ItemType→Book/Magazine/Thesis 路由并推导 language；registered_at 改为工厂必填（keyword-only，不调 date.today()，由调用方经 Clock 注入，D7-A）；contact 因 Reader.__init__ 为必填 str，None 时默认 ""；必填值对象 reader_number/barcode 为 None 抛 ValidationError（D6-A）；id 默认 None（不生成 uuid，补充 1）；工厂不传 deleted（补充 2）。9 个 Repository 仅声明 @abstractmethod，无方法体；BorrowPolicy/FineRule 实体由 T-04/T-05 实现，接口用 TYPE_CHECKING 前向引用；try_mark_borrowed 声明为状态条件更新（BR-015）。约束：仅改 src/domain/factory.py 与 src/domain/repository/*；禁止 import fastapi/sqlalchemy/ORM；不 import src.domain.policy.*。
+
+### Agent 修改文件
+
+- `src/domain/factory.py`（新建，两个无状态工厂）
+- `src/domain/repository/__init__.py`（修改，集中再导出 9 个接口）
+- `src/domain/repository/reader_repository.py`（新建）
+- `src/domain/repository/borrow_card_repository.py`（新建）
+- `src/domain/repository/book_title_repository.py`（新建）
+- `src/domain/repository/library_item_repository.py`（新建）
+- `src/domain/repository/loan_repository.py`（新建）
+- `src/domain/repository/reservation_repository.py`（新建）
+- `src/domain/repository/fine_record_repository.py`（新建）
+- `src/domain/repository/borrow_policy_repository.py`（新建，前向引用）
+- `src/domain/repository/fine_rule_repository.py`（新建，前向引用）
+- `tests/unit/domain/factory/__init__.py`（新建，包占位）
+- `tests/unit/domain/factory/test_reader_factory.py`（新建，ReaderFactory 单测）
+- `tests/unit/domain/factory/test_library_item_factory.py`（新建，LibraryItemFactory 单测）
+- `tests/unit/domain/repository/__init__.py`（新建，包占位）
+- `tests/unit/domain/repository/test_repository_interfaces.py`（新建，ABC 与抽象方法元数据校验）
+
+### 输出摘要
+
+T-02c 完成：工厂封装分类→子类构造逻辑（避免分支散落、保证与枚举一致），9 个 Repository 抽象接口就绪、返回领域实体且不依赖 ORM。验证：pytest -v 63 passed（新增 13 个 factory/repository 单测 + 既有 50 个）；findstr 确认 src/domain 内无 import fastapi / import sqlalchemy；BorrowPolicy/FineRule 接口仅以 TYPE_CHECKING 前向引用，未触碰 policy 包。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+`pytest -v`：63 passed（tests/unit/domain/factory/* 11 个用例、tests/unit/domain/repository/* 2 个用例、tests/unit/domain/model/* 30 个、tests/unit/domain/common/* 19 个、tests/api/test_health.py 1 个）。禁止依赖检查：src/domain 无 fastapi/sqlalchemy 引用。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
 ---
 
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 34 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（3） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机）、`tests/**`（conftest、health 冒烟测试、common 与 model 单测） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成（`src/domain/common/**` + 19 个 common 单测）；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测），`pytest -v` 50 passed（/health 冒烟测试 + common/model 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |
+| 累计使用次数 | 35 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（4） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个 factory/repository 单测），`pytest -v` 63 passed（/health 冒烟测试 + common/model/factory/repository 单测）；尚未进入业务逻辑实现与核心用例测试执行阶段 |

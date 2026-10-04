@@ -19,6 +19,11 @@ class LoanRepository(ABC):
         ...
 
     @abstractmethod
+    def find_by_reader(self, reader_id: int) -> list[Loan]:
+        """读者全部借阅记录（含在借与已归还历史，不过滤 status；FR-013 / UC-013）。"""
+        ...
+
+    @abstractmethod
     def find_overdue_by_reader(self, reader_id: int, today: date) -> list[Loan]:
         ...
 

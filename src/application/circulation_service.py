@@ -22,6 +22,7 @@ from src.domain.common.errors import (
     EntityNotFoundError,
     ItemNotAvailable,
     OverdueLoanExists,
+    ValidationError,
 )
 from src.domain.model import FineRecord, Loan, Reservation
 from src.domain.service import FineCalculator, LendingEligibility, ReservationQueue
@@ -228,3 +229,52 @@ class CirculationService:
             raise
 
         return loan, fine_record, allocated, item.status
+
+    def list_loans(
+        self,
+        operator_id: int,
+        operator_role: Role,
+        reader_id: Optional[int],
+    ) -> "list[tuple[Loan, str, Optional[FineRecord]]]":
+        """查询借阅信息（UC-013，FR-013）。
+
+        只读：加载读者全部 Loan（含在借与已归还历史）→ 逐条关联 FineRecord 与
+        LibraryItem.barcode。不写事务、无 commit。
+        权限与归属：
+          - require_role(READER | LIBRARIAN | SYSTEM_ADMIN)
+          - READER：reader_id 为空取自身；非空且 != 自身 → PermissionDeniedError
+          - LIBRARIAN / SYSTEM_ADMIN：reader_id 必填，否则 ValidationError(400)
+        """
+        if operator_role not in (Role.READER, Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError(
+                "only READER, LIBRARIAN or SYSTEM_ADMIN can query loans"
+            )
+
+        # 数据归属
+        if operator_role == Role.READER:
+            if reader_id is None:
+                reader_id = operator_id
+            elif reader_id != operator_id:
+                raise PermissionDeniedError("cannot query loans of another reader")
+        else:  # LIBRARIAN / SYSTEM_ADMIN：reader_id 必填
+            if reader_id is None:
+                raise ValidationError(
+                    "reader_id is required for librarian/admin query",
+                    details={"reason": "READER_ID_REQUIRED"},
+                )
+
+        # 加载 Reader（不存在 → EntityNotFoundError → 404）
+        reader = self._reader_repo.get_by_id(reader_id)
+        if reader is None:
+            raise EntityNotFoundError(f"reader {reader_id} not found")
+
+        # 全部 Loan（含历史）
+        loans = self._loan_repo.find_by_reader(reader_id)
+
+        result: "list[tuple[Loan, str, Optional[FineRecord]]]" = []
+        for loan in loans:
+            fine_record = self._fine_record_repo.find_by_loan(loan.id)
+            item = self._item_repo.get_by_id(loan.item_id)
+            barcode = str(item.barcode) if item is not None else ""
+            result.append((loan, barcode, fine_record))
+        return result

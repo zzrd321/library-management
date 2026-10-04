@@ -14,7 +14,13 @@ from src.api.schemas.catalog import (
     TitleSearchResult,
     TitleView,
 )
-from src.api.schemas.circulation import BorrowRequest, LoanView
+from src.api.schemas.circulation import (
+    BorrowRequest,
+    LoanSummaryView,
+    LoanView,
+    LoanListView,
+)
+from src.api.schemas.fine import FineListView, FineView
 from src.api.schemas.reader import ReaderView, RegisterReaderRequest
 from src.api.schemas.reservation import ReserveRequest, ReservationView
 
@@ -31,6 +37,10 @@ __all__ = [
     "TitleListView",
     "BorrowRequest",
     "LoanView",
+    "LoanSummaryView",
+    "LoanListView",
+    "FineView",
+    "FineListView",
     "ReserveRequest",
     "ReservationView",
 ]

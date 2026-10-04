@@ -40,6 +40,19 @@ class LoanRepositoryImpl(LoanRepository):
         )
         return [loan_to_domain(orm) for orm in orms]
 
+    def find_by_reader(self, reader_id: int) -> List[Loan]:
+        """读者全部借阅记录（含在借与已归还历史，不过滤 status）。
+
+        偏离①（T-11）：T-02c 接口设计缺该方法，属实现缺陷；specs/09-design-model
+        §3.4 明确 UC-013 需"含在借与已归还历史"，故补齐（同 T-09 修正 CHECK 约束先例）。
+        """
+        orms = (
+            self._session.query(LoanORM)
+            .filter_by(reader_id=reader_id)
+            .all()
+        )
+        return [loan_to_domain(orm) for orm in orms]
+
     def find_overdue_by_reader(self, reader_id: int, today: date) -> List[Loan]:
         orms = (
             self._session.query(LoanORM)

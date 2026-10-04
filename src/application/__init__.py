@@ -8,6 +8,7 @@ from src.application.card_service import CardService
 from src.application.catalog_service import CatalogService
 from src.application.circulation_service import CirculationService
 from src.application.errors import PermissionDeniedError
+from src.application.fine_service import FineService
 from src.application.reader_service import ReaderService
 from src.application.reservation_service import ReservationService
 
@@ -17,5 +18,6 @@ __all__ = [
     "CardService",
     "CatalogService",
     "CirculationService",
+    "FineService",
     "ReservationService",
 ]

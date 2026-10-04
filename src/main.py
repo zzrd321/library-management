@@ -14,6 +14,7 @@ from src.api.routers import (
     card_router,
     catalog_router,
     circulation_router,
+    fine_router,
     reader_router,
     reservation_router,
 )
@@ -26,6 +27,7 @@ app.include_router(reader_router)
 app.include_router(card_router)
 app.include_router(catalog_router)
 app.include_router(circulation_router)
+app.include_router(fine_router)
 app.include_router(reservation_router)
 
 

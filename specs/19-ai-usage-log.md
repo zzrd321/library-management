@@ -1826,12 +1826,67 @@ pytest 217 passed（209 既有 + 8 新增还书集成用例：tests/integration/
 
 ---
 
+## 第 45 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-11 查询借阅信息 UC-013 + 未缴罚款查询 FR-015 查询部分：CirculationService.list_loans + FineService.list_unpaid + 查询 Controller/DTO + 罚款查询 router）
+
+### 输入 Prompt 摘要
+
+实现 T-11（只读场景）：CirculationService.list_loans（require_role(READER|LIBRARIAN|SYSTEM_ADMIN) → 数据归属：READER 取自身或他人→PermissionDeniedError、LIBRARIAN/ADMIN reader_id 必填否则 ValidationError(400) → 加载 Reader（不存在 EntityNotFoundError）→ loan_repo.find_by_reader 取全部状态 → 逐条 find_by_loan 关联 FineRecord 与 LibraryItem.barcode，返回 list[tuple[Loan,str,FineRecord|None]]，无事务）；FineService.list_unpaid（require_role(LIBRARIAN|SYSTEM_ADMIN) → 加载 Reader → fine_record_repo.find_unpaid_by_reader）；Controller GET /api/v1/loans/readers/me/loans 与 GET /api/v1/loans?reader_id=、罚款 GET /api/v1/fines?reader_id=；新增 LoanSummaryView/LoanListView（偏离②选乙：与借书 LoanView 字段集正交）与 FineView/FineListView；偏离①新增 LoanRepository.find_by_reader（接口+实现）。
+
+### Agent 修改文件
+
+- `src/domain/repository/loan_repository.py`（偏离①：追加 find_by_reader 抽象方法）
+- `src/infrastructure/repositories/loan_repository.py`（偏离①：实现 find_by_reader，按 reader_id 查全部 status）
+- `src/application/circulation_service.py`（追加 list_loans，追加 ValidationError 导入；不改 borrow_book/return_book）
+- `src/application/fine_service.py`（新建，FineService.list_unpaid）
+- `src/application/__init__.py`（追加 FineService 导出）
+- `src/api/schemas/circulation.py`（追加 LoanSummaryView / LoanListView）
+- `src/api/schemas/fine.py`（新建，FineView / FineListView）
+- `src/api/schemas/__init__.py`（追加 LoanSummaryView/LoanListView/FineView/FineListView 导出）
+- `src/api/routers/circulation.py`（追加 GET /readers/me/loans 与 GET "" 查询端点）
+- `src/api/routers/fine.py`（新建，GET "" 罚款查询）
+- `src/api/routers/__init__.py`（导出 fine_router）
+- `src/main.py`（装配 fine_router）
+- `tests/integration/api/test_query_api.py`（新建，9 条集成测试：本人查询/读者查他人 403/馆员查指定/空列表/超期标记/关联罚款/罚款查询 200/读者查罚款 403/读者不存在 404）
+
+### 输出摘要
+
+T-11 完成（只读场景，无写事务、无 commit）：
+
+- CirculationService.list_loans：权限与数据归属校验在应用服务层（BR-016）；返回读者全部 Loan（含在借与已归还历史），逐条关联 FineRecord 与副本 barcode。
+- FineService.list_unpaid：仅 LIBRARIAN/SYSTEM_ADMIN 可查，返回某读者 UNPAID 罚款。
+- 偏离裁决（用户已批准）：
+  ① 新增 find_by_reader（T-02c 接口缺陷修复，非 specs 修改）：FR-013/UC-013/09-design-model §3.4 均要求"含在借与已归还历史"，而 T-02c 接口设计缺该方法，属实现缺陷；修正方向同 T-09 修正 library_items CHECK 约束（代码回归 specs，不改 baseline specs）。修正范围：领域接口 + 实现均按 reader_id 查询且不过滤 status。
+  ② LoanView 与 LoanSummaryView 分离（选乙）：14-api-spec §2.4（借书响应含 operator_id）与 §2.7（查询响应含 borrowed_at/returned_at/is_overdue/fine_*）字段集本质正交，扩展单一视图会污染 API 契约；故保留借书 LoanView 不动，新增查询专用 LoanSummaryView/LoanListView。
+- 建议 T-13 全盘核查所有 Repository 接口是否覆盖 specs 用例需求（如本任务的 find_by_reader 即 T-02c 遗漏）。
+
+### 人工审查结果
+
+待人工审查（用户已裁决两偏离）。
+
+### 测试结果
+
+pytest 226 passed（217 既有 + 9 新增查询集成用例：tests/integration/api/test_query_api 9）；4 项 grep/import 自检通过（H.2 src/domain 无 fastapi、H.3 repositories 无 session.commit/rollback、H.4 routers/fine.py 与 routers/circulation.py 无 Repository/session 直接访问、H.5 test_borrow_success 未修改且仍通过、git status 仅允许文件 + 19-ai-usage-log.md 变动）。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 44 |
+| 累计使用次数 | 45 |
 | 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（13） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过；第 43 次使用（T-10 预约图书）待人工审查，暂无问题记录；第 44 次使用（T-09 办理还书 + 修正 library_items.status CHECK 基线缺陷）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；预约领域服务/应用服务/Controller/DTO 已于 T-10 落地（ReservationQueue 纯函数领域服务 + ReservationService.create_reservation 单事务 + 数据归属校验，pytest 207 passed）；办理还书应用服务/Controller/DTO 与逾期罚款生成/到书分配已于 T-09 落地（CirculationService.return_book 单事务 + FineCalculator 罚款 + ReservationQueue.allocate 到书分配 + 修正 library_items.status CHECK 基线缺陷使 RESERVED 可持久化，pytest 217 passed）；尚未进入 fine 业务实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录；第 41 次使用（T-07 图书编目管理）经用户验证通过；第 42 次使用（T-08 办理借书）经用户验证通过；第 43 次使用（T-10 预约图书）待人工审查，暂无问题记录；第 44 次使用（T-09 办理还书 + 修正 library_items.status CHECK 基线缺陷）待人工审查，暂无问题记录；第 45 次使用（T-11 查询借阅信息 + 未缴罚款查询）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；图书编目管理应用服务/Controller/DTO 已于 T-07 落地（CatalogService.create_title/add_item/search_titles，TitleView 采用方案 A 不含 status，pytest 175 passed）；办理借书领域服务/应用服务/Controller/DTO 已于 T-08 落地（LendingEligibility 纯函数领域服务 + CirculationService.borrow_book 单事务 + try_mark_borrowed 并发控制，pytest 189 passed）；预约领域服务/应用服务/Controller/DTO 已于 T-10 落地（ReservationQueue 纯函数领域服务 + ReservationService.create_reservation 单事务 + 数据归属校验，pytest 207 passed）；办理还书应用服务/Controller/DTO 与逾期罚款生成/到书分配已于 T-09 落地（CirculationService.return_book 单事务 + FineCalculator 罚款 + ReservationQueue.allocate 到书分配 + 修正 library_items.status CHECK 基线缺陷使 RESERVED 可持久化，pytest 217 passed）；查询借阅信息与未缴罚款查询已于 T-11 落地（CirculationService.list_loans + FineService.list_unpaid + LoanSummaryView/LoanListView + FineView/FineListView + 偏离①新增 LoanRepository.find_by_reader，pytest 226 passed） |

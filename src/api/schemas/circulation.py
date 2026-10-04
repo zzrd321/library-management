@@ -34,3 +34,24 @@ class ReturnView(BaseModel):
     fine_amount: float
     fine_status: FineStatus | None
     item_disposition: str
+
+
+class LoanSummaryView(BaseModel):
+    """借阅查询响应（UC-013，14-api-spec §2.7）。
+
+    与借书响应 LoanView（§2.4）字段集正交：operator_id 只在借书响应，
+    borrowed_at/returned_at/is_overdue/fine_* 只在查询响应（偏离②，选乙）。
+    """
+
+    loan_id: int
+    item_barcode: str
+    borrowed_at: str
+    due_date: str
+    returned_at: str | None
+    is_overdue: bool
+    fine_amount: float
+    fine_status: FineStatus | None
+
+
+class LoanListView(BaseModel):
+    items: list[LoanSummaryView]

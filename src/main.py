@@ -11,10 +11,12 @@ from fastapi import FastAPI
 
 from src.api.error_handlers import register_error_handlers
 from src.api.routers import (
+    admin_router,
     card_router,
     catalog_router,
     circulation_router,
     fine_router,
+    policy_router,
     reader_router,
     reservation_router,
 )
@@ -28,6 +30,8 @@ app.include_router(card_router)
 app.include_router(catalog_router)
 app.include_router(circulation_router)
 app.include_router(fine_router)
+app.include_router(policy_router)
+app.include_router(admin_router)
 app.include_router(reservation_router)
 
 

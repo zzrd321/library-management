@@ -20,7 +20,19 @@ from src.api.schemas.circulation import (
     LoanView,
     LoanListView,
 )
-from src.api.schemas.fine import FineListView, FineView
+from src.api.schemas.admin import AddLibrarianRequest, LibrarianView
+from src.api.schemas.fine import (
+    CalculateFineRequest,
+    CalculateFineResponse,
+    FineListView,
+    FineView,
+)
+from src.api.schemas.policy import (
+    BorrowPolicyView,
+    FineRuleView,
+    SaveBorrowPolicyRequest,
+    SaveFineRuleRequest,
+)
 from src.api.schemas.reader import ReaderView, RegisterReaderRequest
 from src.api.schemas.reservation import ReserveRequest, ReservationView
 
@@ -41,6 +53,14 @@ __all__ = [
     "LoanListView",
     "FineView",
     "FineListView",
+    "CalculateFineRequest",
+    "CalculateFineResponse",
+    "SaveBorrowPolicyRequest",
+    "BorrowPolicyView",
+    "SaveFineRuleRequest",
+    "FineRuleView",
+    "AddLibrarianRequest",
+    "LibrarianView",
     "ReserveRequest",
     "ReservationView",
 ]

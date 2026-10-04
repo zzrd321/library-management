@@ -23,3 +23,17 @@ class FineView(BaseModel):
 
 class FineListView(BaseModel):
     items: list[FineView]
+
+
+class CalculateFineRequest(BaseModel):
+    loan_id: int
+
+
+class CalculateFineResponse(BaseModel):
+    fine_id: int
+    loan_id: int
+    item_type: ItemType
+    overdue_days: int
+    daily_rate: float
+    amount: float
+    status: FineStatus

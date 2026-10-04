@@ -43,6 +43,7 @@ _SPECIAL_REASONS = {
     "OVERDUE_LOAN_EXISTS",
     "ITEM_NOT_AVAILABLE",
     "LOAN_ALREADY_RETURNED",
+    "LOAN_NOT_RETURNED",
 }
 
 # 异常类型 → 默认 (HTTP 状态码, code)

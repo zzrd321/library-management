@@ -1470,11 +1470,56 @@ T-03b 完成：9 个 Repository 方法体全部落地，承接 T-03a 的「ORM �
 
 ### 人工审查结果
 
+第 37 次使用（T-03b Repository 实现）经用户验证通过：pytest 全量 108 passed（84 既有 + 24 新增），4 项 grep/status 自检通过（src/domain 无 fastapi、repositories 无 commit/rollback、repositories 无 date.today/datetime.now、git status 仅允许文件变动）。
+
+### 测试结果
+
+pytest 108 passed（84 既有 + 24 新增：reader 3 / borrow_card 3 / library_item 4 / loan 3 / reservation 4 / fine_record 2 / policy 1 / rule 1 / clock_injection 3）；4 项 grep/status 自检通过。
+
+### Git 提交
+
+已于 commit 8660654 提交（complete T-03b repository implementations，22 files changed, 1230 insertions(+), 6 deletions(-)）。
+
+---
+
+## 第 38 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-04 借阅规则策略 BorrowPolicy）
+
+### 输入 Prompt 摘要
+
+实现 T-04：BorrowPolicy 策略实体（category / max_books / loan_days / updated_at，无 id / deleted / version；loan_days 以 @property 暴露为 int 满足 Loan.create 鸭子类型约定；within_limit / due_date_from 按自然日；参数校验拒绝非枚举 category、非正 max_books / loan_days，并防护 bool 伪装 int）；新建 policy_mapper 双向转换（to_orm 故意不写 updated_at，归 Repository 经 Clock 注入）；替换 BorrowPolicyRepository 占位实现（get_by_category / find_all / save 注入 updated_at 并支持同 category 更新路径）；seed.py 幂等写入 BR-002 5 条默认规则（经 Repository + SystemClock）；repos/__init__ 再导出抽象 BorrowPolicyRepository 满足 H.4 import；新增单测（5 分类参数化、within_limit、due_date_from、校验、鸭子类型、__repr__）与集成测试（往返、find_all=5、更新而非新增、clock 注入、mapper 双向）。
+
+### Agent 修改文件
+
+- `src/domain/policy/__init__.py`（新建，再导出 BorrowPolicy）
+- `src/domain/policy/borrow_policy.py`（新建，BorrowPolicy 策略实体）
+- `src/infrastructure/mappers/policy_mapper.py`（新建，BorrowPolicy ORM ↔ 领域 Mapper）
+- `src/infrastructure/mappers/__init__.py`（追加 policy_mapper 导出并更新注释）
+- `src/infrastructure/repositories/borrow_policy_repository.py`（替换占位为真实实现）
+- `src/infrastructure/repositories/__init__.py`（再导出抽象 BorrowPolicyRepository）
+- `src/infrastructure/seed.py`（追加 BR-002 5 条默认规则种子）
+- `tests/unit/domain/policy/__init__.py`（新建）
+- `tests/unit/domain/policy/test_borrow_policy.py`（新建）
+- `tests/integration/repositories/test_borrow_policy_repository.py`（替换占位测试）
+
+### 输出摘要
+
+T-04 完成：BorrowPolicy 作为策略对象落地，无 id / deleted / version，loan_days 以 @property 暴露 int（T-02b Loan.create 鸭子类型约定，保证 T-08 不崩）；due_date_from 按自然日加 loan_days；参数校验拒绝非枚举 category、非正 max_books / loan_days、bool 伪装。policy_mapper.to_orm 不写 updated_at（"时间戳注入发生在 ORM 层，不在领域层"），由 Repository.save 写 clock.now().isoformat 并覆盖（新建 / 更新均刷新 updated_at）。Repository.save 支持同 category 更新（按 category 查现存行取其主键赋给 transient orm，使 _base.persist 走更新路径），唯一约束 uq_policies_category 保证不重复插入。seed_database 幂等（已有记录则跳过），经 Repository + SystemClock 写 5 条 BR-002 规则（JUNIOR_COLLEGE 3/30、UNDERGRADUATE 5/30、POSTGRADUATE 10/60、DOCTORAL 15/60、TEACHER 20/90）。repos/__init__ 再导出抽象 BorrowPolicyRepository 以通过 H.4 import 校验。
+
+### 人工审查结果
+
 待人工审查（尚未审查）。
 
 ### 测试结果
 
-待验收（用户要求完成后执行 pytest -v 与 4 项 grep/status 自检；尚未 commit）。
+pytest 125 passed（108 既有 + 17 新增：unit/domain/policy 13、integration/repositories/test_borrow_policy_repository 5；原占位测试 1 被替换）；4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy 与 repository 无 date.today/datetime.now、H.4 抽象 BorrowPolicyRepository 可导入、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
 
 ### Git 提交
 
@@ -1486,8 +1531,8 @@ T-03b 完成：9 个 Repository 方法体全部落地，承接 T-03a 的「ORM �
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 37 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（6） |
+| 累计使用次数 | 38 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（7） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy/fine_rule 仅占位（T-04/T-05 与实体一并落地）；尚未进入应用服务/路由/业务逻辑实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 仍占位（T-05 与实体一并落地）；尚未进入应用服务/路由/业务逻辑实现阶段 |

@@ -1,8 +1,7 @@
 """集中再导出 ORM ↔ 领域实体 Mapper。
 
-注意：policy_mapper（BorrowPolicy / FineRule）按 T-03a 计划延后至 T-04 / T-05
-实现 —— 本包对应 ORM 表（borrow_policy / fine_rule）已建，但领域实体尚不存在
-且 src.domain.** 已冻结，故不在此提供。
+注意：FineRule 对应 Mapper 仍按 T-03a 计划延后至 T-05（实体尚未实现）；
+BorrowPolicy 的 policy_mapper 已于 T-04 落地并随下提供。
 """
 
 from src.infrastructure.mappers.book_title_mapper import to_domain as book_title_to_domain
@@ -15,6 +14,8 @@ from src.infrastructure.mappers.library_item_mapper import to_domain as library_
 from src.infrastructure.mappers.library_item_mapper import to_orm as library_item_to_orm
 from src.infrastructure.mappers.loan_mapper import to_domain as loan_to_domain
 from src.infrastructure.mappers.loan_mapper import to_orm as loan_to_orm
+from src.infrastructure.mappers.policy_mapper import to_domain as policy_to_domain
+from src.infrastructure.mappers.policy_mapper import to_orm as policy_to_orm
 from src.infrastructure.mappers.reader_mapper import to_domain as reader_to_domain
 from src.infrastructure.mappers.reader_mapper import to_orm as reader_to_orm
 from src.infrastructure.mappers.reservation_mapper import to_domain as reservation_to_domain
@@ -37,6 +38,8 @@ __all__ = [
     "book_title_to_orm",
     "loan_to_domain",
     "loan_to_orm",
+    "policy_to_domain",
+    "policy_to_orm",
     "reservation_to_domain",
     "reservation_to_orm",
     "fine_record_to_domain",

@@ -4,6 +4,7 @@
 实例化这些实现类；抽象接口仍由 src.domain.repository 定义（依赖倒置）。
 """
 
+from src.domain.repository.borrow_policy_repository import BorrowPolicyRepository
 from src.infrastructure.repositories.book_title_repository import BookTitleRepositoryImpl
 from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
 from src.infrastructure.repositories.borrow_policy_repository import BorrowPolicyRepositoryImpl
@@ -15,6 +16,7 @@ from src.infrastructure.repositories.reader_repository import ReaderRepositoryIm
 from src.infrastructure.repositories.reservation_repository import ReservationRepositoryImpl
 
 __all__ = [
+    "BorrowPolicyRepository",  # 抽象接口再导出（依赖倒置；H.4 校验 import 用）
     "ReaderRepositoryImpl",
     "BorrowCardRepositoryImpl",
     "BookTitleRepositoryImpl",

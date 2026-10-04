@@ -1414,12 +1414,80 @@ T-03a 完成：11 张表 ORM 全部对齐 specs/13-database-design.md §2 字段
 
 ---
 
+## 第 37 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-03b Repository 实现：9 个 SQLAlchemy Repository 方法体）
+
+### 输入 Prompt 摘要
+
+实现 T-03b：在 src/infrastructure/repositories/* 落地 9 个 Repository 的具体方法（SQLAlchemy 实现），承接 T-03a 的 ORM 与 Mapper。约束：仅新建 src/infrastructure/repositories/* 与 tests/integration/repositories/*；严禁修改 src/domain/**、orm_models/**、mappers/**、specs/**；不实现应用服务/路由/种子；允许 import sqlalchemy / orm_models / mappers / domain.model / domain.common / domain.repository / infrastructure.clock.Clock。
+
+关键实现约束（A 时间戳注入）：BookTitle / Loan 领域实体无 created_at 字段，Repository 在 to_orm 后直接对 ORM 设 created_at（方案 A，注入发生在 ORM 层，不在领域层）；fine_records.created_at 可空时由 Repository 注入 clock.today()；book_titles / loans / reservations 的 created_at 为 String(19) 用 clock.now().isoformat()，fine_records 为 String(10) 用 clock.today().isoformat()。
+
+（B 逻辑删除过滤）：readers / borrow_cards / book_titles / library_items 查询默认 deleted=0；loans / reservations 无 deleted（reservation 用 status 表达）。
+
+（C 事务边界）：Repository 不 commit / rollback，Session 由应用服务层注入。
+
+（D 并发控制）：LibraryItemRepository.try_mark_borrowed 用状态条件更新（WHERE status='AVAILABLE' AND deleted=0 AND (version=expected OR expected IS NULL)，SET status='BORROWED', version=version+1），返回 rowcount>0，执行后 expire_all（UPDATE 绕过 Unit of Work，全量失效最安全）。
+
+（E 9 个 Repository 实现清单）：reader / borrow_card / book_title / library_item / loan / reservation / fine_record 全部 save/get/find 方法；borrow_policy / fine_rule 仅占位（方法抛 NotImplementedError，T-04 / T-05 与实体一并落地）。通用 persist 在更新路径跳过 id / version / created_at，避免乐观锁被置 NULL。
+
+（G 集成测试）：自建 tests/integration/repositories/conftest（复用 infrastructure/conftest 的表注册模式）；7 个测试文件 + test_clock_injection 覆盖往返、逻辑删除、3 个部分唯一索引 IntegrityError、FIFO、Clock 注入。
+
+### Agent 修改文件
+
+- `src/infrastructure/repositories/__init__.py`（新建，集中再导出 9 个实现类）
+- `src/infrastructure/repositories/_base.py`（新建，persist 通用新增/更新，跳过 id/version/created_at）
+- `src/infrastructure/repositories/reader_repository.py`（新建）
+- `src/infrastructure/repositories/borrow_card_repository.py`（新建）
+- `src/infrastructure/repositories/book_title_repository.py`（新建，created_at 注入）
+- `src/infrastructure/repositories/library_item_repository.py`（新建，try_mark_borrowed + expire_all）
+- `src/infrastructure/repositories/loan_repository.py`（新建，created_at 注入）
+- `src/infrastructure/repositories/reservation_repository.py`（新建，FIFO 排序）
+- `src/infrastructure/repositories/fine_record_repository.py`（新建，created_at 注入）
+- `src/infrastructure/repositories/borrow_policy_repository.py`（新建，占位 NotImplementedError）
+- `src/infrastructure/repositories/fine_rule_repository.py`（新建，占位 NotImplementedError）
+- `tests/integration/repositories/conftest.py`（新建，导入 orm_models 注册 11 表）
+- `tests/integration/repositories/test_reader_repository.py`（新建）
+- `tests/integration/repositories/test_borrow_card_repository.py`（新建）
+- `tests/integration/repositories/test_library_item_repository.py`（新建）
+- `tests/integration/repositories/test_loan_repository.py`（新建）
+- `tests/integration/repositories/test_reservation_repository.py`（新建）
+- `tests/integration/repositories/test_fine_record_repository.py`（新建）
+- `tests/integration/repositories/test_borrow_policy_repository.py`（新建）
+- `tests/integration/repositories/test_fine_rule_repository.py`（新建）
+- `tests/integration/repositories/test_clock_injection.py`（新建）
+
+### 输出摘要
+
+T-03b 完成：9 个 Repository 方法体全部落地，承接 T-03a 的「ORM 不生成时间戳」债务——created_at 由 Repository 经 Clock 注入（BookTitle / Loan 领域实体无该字段，注入发生在 ORM 层）；reader / borrow_card / book_title / library_item / loan / reservation / fine_record 的查询遵循逻辑删除过滤（B 约束）；try_mark_borrowed 实现状态条件更新与乐观锁（D 约束），更新后 expire_all 避免 Unit-of-Work 脏读；Repository 不管理事务（C 约束）；borrow_policy / fine_rule 仅占位（T-04 / T-05 与实体一并落地，模块可 import）。通用 persist 在更新路径跳过 id / version / created_at，避免乐观锁被置 NULL。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+待验收（用户要求完成后执行 pytest -v 与 4 项 grep/status 自检；尚未 commit）。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 36 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（5） |
-| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed（/health 冒烟测试 + common/model/factory/repository 单测 + infrastructure 集成测试 21 个）；尚未进入 Repository 方法体实现（T-03b）与业务逻辑实现阶段 |
+| 累计使用次数 | 37 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（6） |
+| Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy/fine_rule 仅占位（T-04/T-05 与实体一并落地）；尚未进入应用服务/路由/业务逻辑实现阶段 |

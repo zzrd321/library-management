@@ -1574,12 +1574,61 @@ pytest 151 passed（126 既有 + 25 新增：unit/domain/policy/test_fine_rule 9
 
 ---
 
+## 第 40 次使用
+
+### 使用工具
+
+CodeBuddy（IDE 内置 AI 编码助手）
+
+### 使用阶段
+
+编码实现（T-06 读者与借阅证管理：首个应用服务 + Controller + DTO + 错误处理器 + 依赖注入）
+
+### 输入 Prompt 摘要
+
+实现 T-06：ReaderService.register（reader_no 唯一性 → ReaderFactory 构造 → 单事务持久化）与 CardService.issue_card（require_role(SYSTEM_ADMIN) → 加载 Reader → 无有效证判定 BR-001 → 生成唯一 card_no（CARD+4 位年份+6 位序号，序号用 reader_id）→ BorrowCard.issue(ACTIVE) → 持久化）；新建 PermissionDeniedError(Exception) 独立异常（不继承 DomainError，07-architecture §5.1）；get_session 经 @lru_cache 全局唯一 Engine；get_operator 解析 X-User-Id/Librarian-Id/Admin-Id → (id, role)，多身份 → 400 AMBIGUOUS_IDENTITY、无身份 → 403；require_role 双重校验守卫；error_handlers 统一映射（details.reason 优先作 code：DUPLICATE_KEY/AMBIGUOUS_IDENTITY/ACTIVE_CARD_EXISTS + 默认 code；未捕获 → 500 INTERNAL_ERROR 先 log）；响应 DTO 用领域枚举、请求 DTO 枚举用 str（Pydantic 枚举默认 422，故应用服务层转换）。
+
+### Agent 修改文件
+
+- `src/application/errors.py`（新建，PermissionDeniedError 独立异常）
+- `src/application/__init__.py`（re-export PermissionDeniedError + 两个 Service）
+- `src/application/reader_service.py`（新建，ReaderService）
+- `src/application/card_service.py`（新建，CardService）
+- `src/api/schemas/reader.py`（新建，RegisterReaderRequest / ReaderView）
+- `src/api/schemas/card.py`（新建，IssueCardRequest / CardView）
+- `src/api/schemas/__init__.py`（追加 DTO 导出 + 项目约定注释）
+- `src/api/routers/reader.py`（新建，reader Controller）
+- `src/api/routers/card.py`（新建，card Controller）
+- `src/api/routers/__init__.py`（导出 reader_router / card_router）
+- `src/api/dependencies.py`（替换占位：get_session / get_clock / get_operator / require_role）
+- `src/api/error_handlers.py`（替换占位：异常 → 统一响应体）
+- `src/main.py`（装配 router 与 error_handlers，title="Library Management System"）
+- `tests/integration/api/__init__.py`、`conftest.py`、`test_reader_api.py`、`test_card_api.py`（新建）
+
+### 输出摘要
+
+T-06 完成：首个应用服务层落地，事务边界在应用服务（_base.persist 仅 flush，服务显式 commit/rollback；经核实 persist 的 flush 会触发 Session 自动开启事务，故采用显式 commit 而非 with session.begin()，避免 InvalidRequestError）。Controller 仅做 DTO 语法校验 + 调用单一服务方法 + 序列化，无业务分支、无 Repository 直访、无 SQL。PermissionDeniedError 独立定义（非 DomainError 子类，07-architecture §5.1）。card_no 格式 CARD+4 位年份+6 位序号（如 CARD2026000001），序号取 reader_id，注销重办冲突时追加 "-N" 重试。统一错误响应优先取 details.reason 作业务 code（DUPLICATE_KEY / AMBIGUOUS_IDENTITY / ACTIVE_CARD_EXISTS），无 reason 回退默认 code；未捕获异常 → 500 INTERNAL_ERROR 并先 log。请求 DTO 枚举用 str、响应 DTO 用领域枚举（Pydantic 枚举默认 422 与"语法错误返回 400"冲突，故应用层转换）。
+
+### 人工审查结果
+
+待人工审查（尚未审查）。
+
+### 测试结果
+
+pytest 161 passed（151 既有 + 10 新增：tests/integration/api/test_reader_api 4、test_card_api 6）；4 项 grep/import 自检通过（H.2 src/domain 无 fastapi、H.3 repositories 无 session.commit/rollback、H.4 routers 无 status/limit/overdue 业务分支、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
+
+### Git 提交
+
+待提交（用户确认中，尚未 commit）。
+
+---
+
 ## 附录：使用统计
 
 | 项 | 值 |
 | --- | --- |
-| 累计使用次数 | 39 |
-| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（8） |
+| 累计使用次数 | 40 |
+| 涉及阶段 | 项目初始化（1）、需求分析（6）、UML建模（10）、架构设计（6）、详细设计（1）、接口设计（1）、测试设计（1）、基线化（1）、编码实现（9） |
 | Agent 生成/修改文件 | `specs/01-clarifying-questions.md`、`specs/constitution.md`、`specs/02-requirements.md`、`specs/03-use-cases.md`、`specs/04-use-case-model.puml`、`specs/05-domain-model.md`、`specs/06-domain-class-diagram.puml`、`specs/07-architecture.md`、`specs/08-package-diagram.puml`、`specs/09-design-model.md`、`specs/10-sequence-borrow-book.puml`、`specs/11-sequence-return-book.puml`、`specs/12-sequence-reserve-book.puml`、`specs/14-api-spec.md`、`specs/15-test-plan.md`、`specs/16-tasks.md`、`specs/19-ai-usage-log.md`、`pyproject.toml`、`requirements.txt`、`README.md`、`src/**`（分层骨架与基础设施/值对象/枚举/异常/实体与状态机/工厂/Repository 接口/ORM 模型/Mapper/Repository 实现）、`tests/**`（conftest、health 冒烟测试、common/model/factory/repository 单测、infrastructure 集成测试） |
-| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录。 |
-| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；尚未进入应用服务/路由/业务逻辑实现阶段 |
+| 人工审查发现问题 | 16 项（前期 3 项；09 设计模型 3 项；10 顺序图 5 项；11 顺序图修订采纳 5 项）。第 26 次生成的 14 API 规格已于第 27 次按人工审查意见修订（新增罚款接口、状态码统一、多 Header 规则、范围声明、还书措辞一致），本修订所采纳问题数并入后续审查统计。第 32 次使用（T-01 骨架）待人工审查，暂无问题记录；第 33 次使用（T-02a 值对象与枚举）待人工审查，暂无问题记录；第 34 次使用（T-02b 实体与状态机）待人工审查，暂无问题记录；第 35 次使用（T-02c 工厂与 Repository 接口）待人工审查，暂无问题记录；第 36 次使用（T-03a ORM 模型与 Mapper）待人工审查，暂无问题记录；第 37 次使用（T-03b Repository 实现）经用户验证通过；第 38 次使用（T-04 借阅规则策略）待人工审查，暂无问题记录；第 39 次使用（T-05 罚款规则策略）待人工审查，暂无问题记录；第 40 次使用（T-06 读者与借阅证管理）待人工审查，暂无问题记录。 |
+| 代码与测试 | T-01 分层骨架已生成；T-02a 值对象/枚举/异常已生成；T-02b 实体与状态机已生成（`src/domain/model/**` + 30 个 model 单测）；T-02c 工厂与 Repository 接口已生成（`src/domain/factory.py`、`src/domain/repository/**` + 13 个单测）；T-03a ORM 模型（11 张表）+ Mapper（8 个）已生成，`pytest -v` 84 passed；T-03b 9 个 Repository 实现（`src/infrastructure/repositories/**`）+ 集成测试（`tests/integration/repositories/**` 7 个文件 + test_clock_injection）已生成，承接 T-03a「ORM 不生成时间戳」债务（created_at 由 Repository 经 Clock 注入 ORM 层、逻辑删除过滤、try_mark_borrowed 状态条件更新与乐观锁）；borrow_policy 已于 T-04 落地（BorrowPolicy 策略实体 + policy_mapper + BorrowPolicyRepositoryImpl + BR-002 5 条种子，pytest 125 passed）；fine_rule 已于 T-05 落地（FineRule 策略实体 + FineCalculator 纯函数领域服务 + fine_rule_mapper + FineRuleRepositoryImpl + BR-003/BR-004 5 条种子，pytest 151 passed）；读者与借阅证管理应用服务/Controller/DTO/错误处理器/依赖注入已于 T-06 落地（首个应用服务层，事务边界在应用服务，pytest 161 passed）；尚未进入 catalog/circulation/reservation/fine 业务实现阶段 |

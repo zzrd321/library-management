@@ -1,1 +1,9 @@
-"""各业务模块的 FastAPI 路由（T-03+ 逐步填充）。"""
+"""各业务模块的 FastAPI 路由。
+
+依据：specs/09-design-model.md §1.1（模块与路由前缀）。
+"""
+
+from src.api.routers.card import router as card_router
+from src.api.routers.reader import router as reader_router
+
+__all__ = ["reader_router", "card_router"]

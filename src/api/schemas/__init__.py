@@ -1,1 +1,16 @@
-"""接口请求/响应 DTO（Pydantic Schema，T-03+ 逐步填充）。"""
+"""接口请求/响应 DTO（Pydantic Schema）。
+
+项目约定（T-06）：请求 DTO 枚举字段使用 str，由应用服务层转换为领域枚举；
+响应 DTO 枚举字段直接使用领域枚举。理由：14-api-spec §1.3 要求语法错误返回 400，
+而 Pydantic 默认对枚举校验返回 422。
+"""
+
+from src.api.schemas.card import CardView, IssueCardRequest
+from src.api.schemas.reader import ReaderView, RegisterReaderRequest
+
+__all__ = [
+    "RegisterReaderRequest",
+    "ReaderView",
+    "IssueCardRequest",
+    "CardView",
+]

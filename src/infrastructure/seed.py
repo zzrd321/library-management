@@ -83,3 +83,11 @@ def seed_database(engine: Engine) -> None:
                 )
 
         session.commit()  # 种子脚本自行落地；Repository 方法本身不 commit（C 约束）
+
+
+if __name__ == "__main__":
+    from src.infrastructure.db import create_engine_and_session
+
+    engine, _ = create_engine_and_session()
+    seed_database(engine)
+    print("Seed data loaded successfully.")

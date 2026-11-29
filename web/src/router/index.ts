@@ -22,6 +22,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { public: true, title: '环境自检' },
   },
   {
+    path: '/dev/components',
+    name: 'dev-components',
+    component: () => import('@/views/DevComponentsView.vue'),
+    meta: { public: true, title: '组件演示' },
+  },
+  {
     path: '/403',
     name: 'forbidden',
     component: () => import('@/views/ForbiddenView.vue'),

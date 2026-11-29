@@ -31,13 +31,17 @@ web/
 │  │  ├─ client.ts          # axios 实例、Bearer 注入、错误归一化、401/403 统一处理
 │  │  ├─ session.ts         # token / user 的 localStorage 唯一读写入口
 │  │  └─ modules/           # 按业务模块拆分的接口函数（system.ts 已有 /health）
-│  ├─ components/           # T31 通用组件（待建）
+│  ├─ components/           # T31 通用组件：ProTable / QueryForm / StatusTag / FormDrawer /
+│  │                        #   ConfirmButton / PageHeader / EmptyState（+ types.ts）
+│  ├─ constants/status.ts   # 状态枚举 → 中文/颜色，唯一映射来源
+│  ├─ utils/format.ts       # 金额/日期格式化，唯一入口
 │  ├─ layouts/              # T30 BasicLayout（待建）
 │  ├─ router/index.ts       # 路由表 + 守卫骨架
 │  ├─ stores/auth.ts        # token / role / user
 │  ├─ styles/index.css      # 全局变量与 .page / .page-header 等基础样式
 │  ├─ views/                # 页面（业务页面由 D 在 T33–T38 交付）
 │  │  ├─ EnvCheckView.vue   # 环境自检（T29 验收页）
+│  │  ├─ DevComponentsView.vue  # 组件演示（T31，路由 /dev/components）
 │  │  ├─ LoginView.vue      # 登录占位，T30 实现
 │  │  ├─ ForbiddenView.vue  # 403
 │  │  └─ NotFoundView.vue   # 404

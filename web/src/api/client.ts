@@ -61,6 +61,16 @@ function normalizeError(error: AxiosError<ApiErrorBody>): NormalizedError {
 }
 
 let redirectingToLogin = false
+let unauthorizedHandler: (() => Promise<unknown> | void) | null = null
+
+/**
+ * 由 main.ts 注册「401 后做什么」（清会话 + 跳登录）。
+ * 用回调而不是直接 import router，避免 client ↔ router ↔ views 的循环依赖
+ * （也避免 Vite 报 INEFFECTIVE_DYNAMIC_IMPORT）。
+ */
+export function setUnauthorizedHandler(handler: () => Promise<unknown> | void): void {
+  unauthorizedHandler = handler
+}
 
 async function handleResponseError(error: AxiosError<ApiErrorBody>): Promise<never> {
   const info = normalizeError(error)
@@ -68,14 +78,10 @@ async function handleResponseError(error: AxiosError<ApiErrorBody>): Promise<nev
   // 401 统一清会话并回登录页，避免多请求并发时反复跳转（死循环保护）。
   if (info.status === 401) {
     clearSession()
-    if (!redirectingToLogin && window.location.pathname !== '/login') {
+    if (!redirectingToLogin) {
       redirectingToLogin = true
       try {
-        const { default: router } = await import('@/router')
-        await router.replace({
-          name: 'login',
-          query: { redirect: window.location.pathname + window.location.search },
-        })
+        await unauthorizedHandler?.()
       } finally {
         redirectingToLogin = false
       }

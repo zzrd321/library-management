@@ -1,51 +1,47 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
+import { fetchMe as apiFetchMe, login as apiLogin, type MeResult } from '@/api/modules/auth'
 import { clearSession, readToken, USER_KEY, writeToken } from '@/api/session'
+import { normalizeRole, roleLabelOf, type Role } from '@/constants/role'
 
 /**
- * 角色取值以后端 JWT / /auth/me 返回为准。
- * B 的 T11 尚未冻结，这里先做大小写与常见别名归一化；
- * 接口定稿后只需要改 ROLE_ALIASES，业务页面统一引用这里，禁止页面内手写角色字符串。
+ * 登录态：token + 当前身份。契约以 B 的 T11 为准。
+ *
+ * 约定：
+ * - token 落 localStorage（刷新不掉登录），user 一并缓存，首屏不用等接口就能渲染菜单；
+ * - 刷新/重新打开页面时由路由守卫调用 `refreshMe()` 以库为准校正身份；
+ * - (role, id) 才是完整身份——三种角色的 id 各自独立编号，不能只看 id。
  */
-export type Role = 'reader' | 'librarian' | 'admin'
-
-const ROLE_ALIASES: Record<string, Role> = {
-  reader: 'reader',
-  user: 'reader',
-  librarian: 'librarian',
-  clerk: 'librarian',
-  admin: 'admin',
-  sys_admin: 'admin',
-  system_admin: 'admin',
-}
-
-/** POST /auth/login 返回体（B 的 T11 契约占位）。 */
-export interface LoginResult {
-  token: string
-  role: string
-  id: number | string
-  name: string
-}
-
 export interface AuthUser {
-  id: number | string
-  name: string
+  id: number
   role: Role
+  name: string
+  account: string
+  staffNo: string | null
+  readerId: number | null
+  readerNo: string | null
+  readerCategory: string | null
+  cardNo: string | null
+  cardStatus: string | null
 }
 
-function normalizeRole(raw: string): Role {
-  const key = raw.trim().toLowerCase()
-  const mapped = ROLE_ALIASES[key]
-  if (!mapped) {
-    // 契约未覆盖的取值不要静默当成读者放行，先告警再按最小权限处理。
-    console.warn(`[auth] 未识别的角色值：${raw}，已按 reader 处理`)
-    return 'reader'
+function mapMe(me: MeResult): AuthUser {
+  return {
+    id: me.id,
+    role: normalizeRole(me.role),
+    name: me.name,
+    account: me.account,
+    staffNo: me.staff_no ?? null,
+    readerId: me.reader_id ?? null,
+    readerNo: me.reader_no ?? null,
+    readerCategory: me.reader_category ?? null,
+    cardNo: me.card_no ?? null,
+    cardStatus: me.card_status ?? null,
   }
-  return mapped
 }
 
-function readUser(): AuthUser | null {
+function readStoredUser(): AuthUser | null {
   try {
     const raw = localStorage.getItem(USER_KEY)
     if (!raw) return null
@@ -57,35 +53,83 @@ function readUser(): AuthUser | null {
   }
 }
 
+function persistUser(user: AuthUser | null): void {
+  try {
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user))
+    else localStorage.removeItem(USER_KEY)
+  } catch {
+    /* 写入失败仅保留内存态 */
+  }
+}
+
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string>(readToken())
-  const user = ref<AuthUser | null>(readUser())
+  const token = ref(readToken())
+  const user = ref<AuthUser | null>(readStoredUser())
+  const submitting = ref(false)
 
   const isLoggedIn = computed(() => token.value !== '')
   const role = computed<Role | null>(() => user.value?.role ?? null)
   const displayName = computed(() => user.value?.name ?? '')
+  const roleLabel = computed(() => roleLabelOf(role.value))
+  const isReader = computed(() => role.value === 'reader')
+  const isAdmin = computed(() => role.value === 'admin')
 
-  function setSession(result: LoginResult): void {
-    const nextUser: AuthUser = {
-      id: result.id,
-      name: result.name,
-      role: normalizeRole(result.role),
-    }
-    token.value = result.token
-    user.value = nextUser
-    writeToken(result.token)
+  async function refreshMe(): Promise<void> {
+    if (!token.value) return
+    const me = await apiFetchMe()
+    user.value = mapMe(me)
+    persistUser(user.value)
+  }
+
+  async function login(account: string, password: string): Promise<void> {
+    submitting.value = true
     try {
-      localStorage.setItem(USER_KEY, JSON.stringify(nextUser))
-    } catch {
-      /* 写入失败时仅保留内存态，刷新后重新登录 */
+      const result = await apiLogin({ account: account.trim(), password })
+      token.value = result.token
+      writeToken(result.token)
+      // 先用登录返回的最小信息立即可用，再取 /auth/me 补全借阅证等字段
+      user.value = {
+        id: result.id,
+        role: normalizeRole(result.role),
+        name: result.name,
+        account: account.trim(),
+        staffNo: null,
+        readerId: null,
+        readerNo: null,
+        readerCategory: null,
+        cardNo: null,
+        cardStatus: null,
+      }
+      persistUser(user.value)
+      await refreshMe()
+    } finally {
+      submitting.value = false
     }
   }
 
+  /**
+   * 退出：后端无服务端会话（POST /auth/logout 仅 204），因此只清本地。
+   * 不调用接口是有意的——token 过期时调用会触发 401 拦截器跳转，反而干扰退出流程。
+   */
   function logout(): void {
     token.value = ''
     user.value = null
+    persistUser(null)
     clearSession()
   }
 
-  return { token, user, isLoggedIn, role, displayName, setSession, logout }
+  return {
+    token,
+    user,
+    submitting,
+    isLoggedIn,
+    role,
+    displayName,
+    roleLabel,
+    isReader,
+    isAdmin,
+    login,
+    logout,
+    refreshMe,
+  }
 })

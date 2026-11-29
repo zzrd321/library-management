@@ -103,19 +103,19 @@ onMounted(check)
       </el-col>
     </el-row>
 
-    <el-card shadow="never" class="next-card" header="下一步（本工程范围内）">
+    <el-card shadow="never" class="next-card" header="工程进度（C）">
       <el-timeline>
-        <el-timeline-item timestamp="T30" placement="top">
-          登录页 + 主布局 + 路由守卫（角色菜单、刷新不掉登录）
+        <el-timeline-item timestamp="T29 ✅" placement="top" type="success">
+          脚手架 + 代理 + 路由骨架 + 请求层
         </el-timeline-item>
-        <el-timeline-item timestamp="T31" placement="top">
-          通用组件：ProTable / StatusTag / FormDrawer / ConfirmButton / ChartCard
+        <el-timeline-item timestamp="T31 ✅" placement="top" type="success">
+          通用组件：ProTable / QueryForm / StatusTag / FormDrawer / ConfirmButton 等（见 /dev/components）
         </el-timeline-item>
-        <el-timeline-item timestamp="T32" placement="top">
-          仪表盘图表组件（ECharts 按需注册）
+        <el-timeline-item timestamp="T30 ✅" placement="top" type="success">
+          登录、主布局、角色菜单、路由守卫（真实接口 /auth/login、/auth/me）
         </el-timeline-item>
-        <el-timeline-item timestamp="T39" placement="top">
-          pnpm build + FastAPI 托管 /assets + SPA fallback
+        <el-timeline-item timestamp="T32 / T39" placement="top">
+          仪表盘图表组件（等 B 的 T20）、构建托管（等 D 的 T38）
         </el-timeline-item>
       </el-timeline>
     </el-card>

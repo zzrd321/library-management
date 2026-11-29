@@ -108,7 +108,9 @@ cd .. && .venv\Scripts\python.exe -m uvicorn src.serve:app --host 127.0.0.1 --po
 ```
 
 `src.serve:app` = `src.main:app` + `web/dist` 托管（`/assets` 静态、其余回退 `index.html`、`/api` `/docs` `/health` 不回退）。
-开发联调仍用 `pnpm dev` + `src.main:app`。详见 `docs/team/C-构建与托管说明.md`。
+开发联调仍用 `pnpm dev` + `src.main:app`。
+**注意**：演示/答辩要用 `src.serve:app` 起 8000；若用 `src.main:app` 起 8000，`/login`、`/dashboard` 等前端路由会 404。
+详见 `docs/team/C-构建与托管说明.md`。
 
 ## 已知环境限制（本机沙箱）
 

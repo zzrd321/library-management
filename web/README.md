@@ -1,6 +1,6 @@
 # web · 前端工程（组员 C / T29–T31、T32 图表支援、T39）
 
-Vue 3 + Vite + Element Plus + Pinia + Vue Router + Axios。当前状态：**T29 / T30 / T31 已完成，T32 图表支援已交付**（脚手架、登录与布局、通用组件、图表组件），仅剩 T39 构建托管。
+Vue 3 + Vite + Element Plus + Pinia + Vue Router + Axios。C 的前端任务（T29 / T30 / T31 / T32 支援 / T39）全部完成：脚手架与代理、登录与主布局、通用组件、图表组件、单端口托管。
 
 登录已接真实接口（B 的 T11）：`POST /api/v1/auth/login`、`GET /api/v1/auth/me`、JWT Bearer（HS256，8 小时）。
 

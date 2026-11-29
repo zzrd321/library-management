@@ -1,6 +1,6 @@
 # web · 前端工程（组员 C / T29–T31、T32 图表支援、T39）
 
-Vue 3 + Vite + Element Plus + Pinia + Vue Router + Axios。当前状态：**T29 / T30 / T31 已完成**（脚手架与代理、登录与主布局、通用组件），T32 图表组件与 T39 构建托管未开始。
+Vue 3 + Vite + Element Plus + Pinia + Vue Router + Axios。当前状态：**T29 / T30 / T31 已完成，T32 图表支援已交付**（脚手架、登录与布局、通用组件、图表组件），仅剩 T39 构建托管。
 
 登录已接真实接口（B 的 T11）：`POST /api/v1/auth/login`、`GET /api/v1/auth/me`、JWT Bearer（HS256，8 小时）。
 
@@ -30,6 +30,7 @@ cd ..                                             # 回到 library-management-ai
 | `/home` | 工作台落地页（显示当前身份；业务首页由 D 的 T32 替换） |
 | `/env-check` | 环境自检（代理与后端探针） |
 | `/dev/components` | 组件演示（T31） |
+| `/dev/charts` | 图表演示（T32 支援，需馆员/管理员登录） |
 
 ## 目录结构
 
@@ -39,14 +40,16 @@ web/
 │  ├─ api/
 │  │  ├─ client.ts          # axios 实例、Bearer 注入、错误归一化、401 回调
 │  │  ├─ session.ts         # token / user 的 localStorage 唯一读写入口
-│  │  └─ modules/           # 按业务模块拆分的接口函数（auth.ts、system.ts）
-│  ├─ components/           # T31 通用组件：ProTable / QueryForm / StatusTag / FormDrawer /
-│  │                        #   ConfirmButton / PageHeader / EmptyState（+ types.ts）
+│  │  └─ modules/           # 按业务模块拆分的接口函数（auth.ts、stats.ts、system.ts）
+│  ├─ components/           # T31 通用组件 + T32 ChartCard：ProTable / QueryForm / StatusTag /
+│  │                        #   FormDrawer / ConfirmButton / PageHeader / EmptyState / ChartCard
 │  ├─ config/menu.ts        # 侧边栏菜单（路径 + 可见角色 + pending 待交付标记）
 │  ├─ constants/
 │  │  ├─ status.ts          # 状态枚举 → 中文/颜色，唯一映射来源
 │  │  └─ role.ts            # 角色枚举归一化与中文名
-│  ├─ utils/format.ts       # 金额/日期格式化，唯一入口
+│  ├─ utils/
+│  │  ├─ format.ts          # 金额/日期格式化，唯一入口
+│  │  └─ charts.ts          # ECharts 按需注册 + 三个 option builder
 │  ├─ layouts/
 │  │  └─ BasicLayout.vue    # T30 主布局：角色菜单 + 顶栏 + 退出
 │  ├─ router/index.ts       # 路由表 + 守卫（登录态、角色、redirect）
@@ -57,6 +60,7 @@ web/
 │  │  ├─ HomeView.vue       # 工作台落地页
 │  │  ├─ EnvCheckView.vue   # 环境自检（T29 验收页）
 │  │  ├─ DevComponentsView.vue  # 组件演示（T31，路由 /dev/components）
+│  │  ├─ DevChartsView.vue      # 图表演示（T32 支援，路由 /dev/charts）
 │  │  ├─ ForbiddenView.vue  # 403
 │  │  └─ NotFoundView.vue   # 404
 │  ├─ types/                # env.d.ts、router.d.ts、page.ts、ui.ts 与自动生成的 d.ts

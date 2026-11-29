@@ -100,6 +100,16 @@ web/
 | axios | 1.x |
 | echarts | 6.x（T32 使用，按需注册） |
 
+## 部署（单端口）
+
+```bash
+cd web && pnpm build          # 产物 web/dist
+cd .. && .venv\Scripts\python.exe -m uvicorn src.serve:app --host 127.0.0.1 --port 8000
+```
+
+`src.serve:app` = `src.main:app` + `web/dist` 托管（`/assets` 静态、其余回退 `index.html`、`/api` `/docs` `/health` 不回退）。
+开发联调仍用 `pnpm dev` + `src.main:app`。详见 `docs/team/C-构建与托管说明.md`。
+
 ## 已知环境限制（本机沙箱）
 
 当前开发机的文件沙箱禁止进程打开命名管道，导致：

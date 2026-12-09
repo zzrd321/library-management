@@ -27,5 +27,16 @@ class BookTitleRepository(ABC):
         ...
 
     @abstractmethod
+    def count_by_keyword(
+        self,
+        keyword: Optional[str],
+        isbn: Optional[str],
+        category_code: Optional[str],
+        item_type: Optional[ItemType],
+    ) -> int:
+        """统计同一检索条件下的标题总数（与 find_by_keyword 过滤条件必须一致）。"""
+        ...
+
+    @abstractmethod
     def save(self, title: BookTitle) -> BookTitle:
         ...

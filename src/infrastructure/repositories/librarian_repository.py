@@ -37,6 +37,6 @@ class LibrarianRepositoryImpl(LibrarianRepository):
         orm = to_orm_librarian(librarian)
         # created_at 不在领域实体，归 Clock 注入（A 约束）；仅新增时写入。
         if not orm.created_at:
-            orm.created_at = self._clock.now().isoformat()
+            orm.created_at = self._clock.now()
         persistent = persist(self._session, orm, LibrarianORM)
         return to_domain_librarian(persistent)

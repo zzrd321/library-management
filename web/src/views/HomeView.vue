@@ -7,9 +7,10 @@ import { useAuthStore } from '@/stores/auth'
 import { formatText } from '@/utils/format'
 
 /**
- * 工作台占位页（T30 提供落地页）。
- * 业务首页由 D 的仪表盘（T32）替换；这里先让登录后的跳转有明确归宿，
- * 并把「当前身份到底是谁」显示出来，便于联调时肉眼核对 token 解析是否正确。
+ * 工作台：登录后的落地页。
+ *
+ * 只放「当前身份」与「按角色裁剪的快捷入口」，不放开发进度、任务编号或演示入口；
+ * 业务页面的进度类文案不应出现在最终用户界面。
  */
 const auth = useAuthStore()
 
@@ -21,13 +22,54 @@ const welcome = computed(() => {
 const roleHint = computed(() => {
   switch (auth.role) {
     case 'reader':
-      return '你可以检索馆藏、查看自己的借阅/预约/罚款与借阅证状态（页面由 D 在 T36–T37 交付）。'
+      return '检索馆藏、预约图书，并在个人中心查看借阅、罚款与借阅证。'
     case 'librarian':
-      return '你可以办理借还、维护读者与馆藏（页面由 D 在 T33–T35 交付）。'
+      return '办理借还、维护读者与馆藏、处理预约与罚款。'
     case 'admin':
-      return '你拥有全部权限：规则配置、管理员管理、系统工具（页面由 D 在 T37–T38 交付）。'
+      return '全部权限：规则、借阅证、管理员、系统数据与统计。'
     default:
       return ''
+  }
+})
+
+const tips = computed(() => {
+  switch (auth.role) {
+    case 'reader':
+      return '预约仅在标题下无可借副本时开放（BR-008）；到书后保留 3 天。'
+    case 'librarian':
+      return '借还工作台按「证号 → 条码 → 借出/归还」三步操作；还书会自动结算罚款并处理预约分配。'
+    case 'admin':
+      return '规则修改仅对新借阅/新罚款生效；CSV 导入为整批事务，任一行失败则整批不落库。'
+    default:
+      return ''
+  }
+})
+
+const quickLinks = computed(() => {
+  switch (auth.role) {
+    case 'reader':
+      return [
+        { label: '馆藏检索', path: '/catalog' },
+        { label: '我的借阅', path: '/loans' },
+        { label: '我的预约', path: '/reservations' },
+        { label: '个人中心', path: '/me' },
+      ]
+    case 'librarian':
+      return [
+        { label: '借还工作台', path: '/circulation' },
+        { label: '读者管理', path: '/readers' },
+        { label: '图书编目', path: '/titles' },
+        { label: '罚款管理', path: '/fines' },
+      ]
+    case 'admin':
+      return [
+        { label: '规则配置', path: '/policies' },
+        { label: '借阅证管理', path: '/cards' },
+        { label: '管理员管理', path: '/admins' },
+        { label: '系统工具', path: '/system' },
+      ]
+    default:
+      return []
   }
 })
 </script>
@@ -36,7 +78,7 @@ const roleHint = computed(() => {
   <div class="page">
     <PageHeader :title="welcome" :subtitle="roleHint">
       <template #actions>
-        <el-button @click="$router.push('/dev/components')">组件演示</el-button>
+        <el-button type="primary" @click="$router.push('/dashboard')">打开仪表盘</el-button>
       </template>
     </PageHeader>
 
@@ -67,18 +109,19 @@ const roleHint = computed(() => {
       </el-col>
 
       <el-col :xs="24" :lg="12">
-        <el-card shadow="never" header="进度说明">
-          <el-timeline>
-            <el-timeline-item timestamp="C · T29/T31 已完成" type="success" placement="top">
-              脚手架与通用组件（ProTable / StatusTag / FormDrawer / ConfirmButton 等）可直接复用
-            </el-timeline-item>
-            <el-timeline-item timestamp="B · 接口推进中" placement="top">
-              认证已可用；读者/借阅证/图书/流通接口按 T13–T21 陆续交付
-            </el-timeline-item>
-            <el-timeline-item timestamp="D · T33–T38 待开工" placement="top">
-              业务页面交付后，左侧菜单中「待交付」标记会自动消失（由 C 摘除 pending）
-            </el-timeline-item>
-          </el-timeline>
+        <el-card shadow="never" header="快捷入口">
+          <div class="quick">
+            <el-button
+              v-for="link in quickLinks"
+              :key="link.path"
+              type="primary"
+              plain
+              @click="$router.push(link.path)"
+            >
+              {{ link.label }}
+            </el-button>
+          </div>
+          <el-alert class="tip" type="info" :closable="false" show-icon :title="tips" />
         </el-card>
       </el-col>
     </el-row>
@@ -86,6 +129,16 @@ const roleHint = computed(() => {
 </template>
 
 <style scoped>
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tip {
+  margin-top: 16px;
+}
+
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

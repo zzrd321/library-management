@@ -1,19 +1,26 @@
 """FineRecordORM ↔ FineRecord 双向转换（无继承，直接映射）。
 
 依据：specs/13-database-design.md §2.11；BR-017（金额以「分」int 存储）。
-daily_rate_cents / amount_cents ↔ Money.cents。item_type ↔ ItemType。
-created_at 为 date（实体持有，可空）；NULL ↔ None（T-03b 注入 Clock）。
+MySQL 适配（T07）：created_at 为 DATETIME 列，而领域实体只关心「哪一天」，
+故在边界处显式转换：读 .date()，写 datetime.combine(date, 00:00)。
 """
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime, time
 from typing import Optional
 
 from src.domain.common.enums import FineStatus, ItemType
 from src.domain.common.money import Money
 from src.domain.model import FineRecord
 from src.infrastructure.orm_models.fine_record import FineRecordORM
+
+
+def _as_date(value):
+    """DATETIME 列返回 datetime（MySQL），兼容历史/测试路径下已是 date 的情况。"""
+    if value is None or not isinstance(value, datetime):
+        return value
+    return value.date()
 
 
 def to_domain(orm: FineRecordORM) -> FineRecord:
@@ -26,7 +33,8 @@ def to_domain(orm: FineRecordORM) -> FineRecord:
         daily_rate=Money(orm.daily_rate_cents),
         amount=Money(orm.amount_cents),
         status=FineStatus(orm.status),
-        created_at=date.fromisoformat(orm.created_at) if orm.created_at else None,
+        created_at=_as_date(orm.created_at),
+        paid_at=orm.paid_at,
     )
 
 
@@ -40,5 +48,8 @@ def to_orm(record: FineRecord) -> FineRecordORM:
         daily_rate_cents=record.daily_rate.cents,
         amount_cents=record.amount.cents,
         status=record.status.value,
-        created_at=record.created_at.isoformat() if record.created_at else None,
+        created_at=(
+            datetime.combine(record.created_at, time.min) if record.created_at else None
+        ),
+        paid_at=record.paid_at,
     )

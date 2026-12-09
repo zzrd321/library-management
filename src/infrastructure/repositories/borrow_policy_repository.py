@@ -40,7 +40,7 @@ class BorrowPolicyRepositoryImpl(BorrowPolicyRepository):
     def save(self, policy: BorrowPolicy) -> BorrowPolicy:
         orm = to_orm(policy)
         # 规则变更即刷新 updated_at（新建与更新均覆盖）
-        orm.updated_at = self._clock.now().isoformat()
+        orm.updated_at = self._clock.now()
         # 同 category 视为同一条策略：查现存行并把其主键赋给新 orm，
         # 使 _base.persist 走「更新」路径，保证唯一约束 uq_policies_category 下不重复插入。
         existing = self._session.execute(

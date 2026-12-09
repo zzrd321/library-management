@@ -41,10 +41,10 @@ def _seed_reservations(session) -> None:
             id=1,
             reader_id=1,
             title_id=TITLE_ID,
-            created_at=(NOW - timedelta(days=5)).isoformat(),
+            created_at=NOW - timedelta(days=5),
             status="READY",
-            ready_at=(NOW - timedelta(days=5)).isoformat(),
-            expire_at=(NOW - timedelta(days=2)).isoformat(),  # 已超时
+            ready_at=NOW - timedelta(days=5),
+            expire_at=NOW - timedelta(days=2),  # 已超时
         )
     )
     session.add(
@@ -52,7 +52,7 @@ def _seed_reservations(session) -> None:
             id=2,
             reader_id=2,
             title_id=TITLE_ID,
-            created_at=(NOW - timedelta(days=4)).isoformat(),
+            created_at=NOW - timedelta(days=4),
             status="WAITING",
             ready_at=None,
             expire_at=None,

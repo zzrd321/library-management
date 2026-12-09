@@ -12,9 +12,26 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
+# 本地环境与密钥（不要提交；示例见 .env.example）
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# 本机工具/演示产物（换机后重建，不入库）
+.edge-profile/
+.pytest_cache/
+backup/
+web/node_modules/
+web/dist/
+
 # IDE
 .idea/
 .vscode/
 
 # OS
 .DS_Store
+
+# 本地备份
+*.bak

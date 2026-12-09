@@ -21,3 +21,16 @@ class PermissionDeniedError(Exception):
         super().__init__(message)
         self.message = message
         self.details: dict | None = details or {"reason": "PERMISSION_DENIED"}
+
+
+class AuthenticationError(Exception):
+    """未认证（映射 HTTP 401，code=UNAUTHORIZED）。
+
+    T11 引入：账号/口令错误、未携带 token、token 过期或签名不合法。
+    与 ``PermissionDeniedError``（已认证但无权限）区分，前端据此决定「跳登录」还是「跳 403」。
+    """
+
+    def __init__(self, message: str = "unauthorized", details: dict | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details: dict | None = details or {"reason": "UNAUTHORIZED"}

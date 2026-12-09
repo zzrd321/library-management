@@ -55,8 +55,9 @@ def test_issue_card_no_admin_header(client: TestClient):
     reg = _register_reader(client)
     reader_id = reg.json()["reader_id"]
     resp = client.post("/api/v1/cards", json={"reader_id": reader_id})
-    assert resp.status_code == 403
-    assert resp.json()["code"] == "PERMISSION_DENIED"
+    # T11：未携带任何凭据 → 401 UNAUTHORIZED（401 未认证 / 403 已认证但越权）
+    assert resp.status_code == 401
+    assert resp.json()["code"] == "UNAUTHORIZED"
 
 
 def test_issue_card_reader_role_forbidden(client: TestClient):

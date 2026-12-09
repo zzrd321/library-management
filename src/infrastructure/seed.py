@@ -2,11 +2,11 @@
 
 依据：specs/07-architecture.md §2.4；specs/16-tasks.md。
 - 借阅规则（BorrowPolicy，按读者类型 5 条）：T-04（BR-002）
-- 罚款规则（FineRule，按借出物类型 5 条）：T-05（尚未实现）
+- 罚款规则（FineRule，按借出物类型 5 条）：T-05
 
-seed_database 幂等：先 init_db 建表；若 borrow_policies 已有记录则跳过，
-否则写入 5 条默认规则（经 BorrowPolicyRepositoryImpl + SystemClock）。
-其余表（readers / titles / items / admins）暂不写（后续任务）。
+**T07 起本模块不再建表**：表结构以 `db/mysql/01_schema.sql` 为唯一事实来源，
+正式种子数据见 `db/mysql/07_seed.sql`（T05）。本模块仅为「按 ORM/Repository 写入
+规则行」的兼容入口，供旧测试或临时脚本使用：若 borrow_policies 已有记录则跳过。
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from src.domain.policy.borrow_policy import BorrowPolicy
 from src.domain.policy.fine_rule import FineRule
 from src.infrastructure import orm_models  # noqa: F401  注册全部 11 张表
 from src.infrastructure.clock import SystemClock
-from src.infrastructure.db import Base, init_db
 from src.infrastructure.orm_models.borrow_policy import BorrowPolicyORM
 from src.infrastructure.orm_models.fine_rule import FineRuleORM
 from src.infrastructure.repositories.borrow_policy_repository import (
@@ -50,8 +49,7 @@ _DEFAULT_FINE_RULES: dict[ItemType, tuple[int, int]] = {
 
 
 def seed_database(engine: Engine) -> None:
-    """初始化数据库并写入默认种子数据（幂等）。"""
-    init_db(engine)  # 建表（含全部 11 张表，依赖 orm_models 注册）
+    """写入默认规则行（幂等）；**不建表**，表结构见 db/mysql/01_schema.sql。"""
 
     with Session(engine) as session:
         # 幂等：若 borrow_policies 已有记录，跳过避免重复写入

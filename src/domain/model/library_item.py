@@ -83,6 +83,11 @@ class LibraryItem(ABC):
         """
         self._status = ItemStatus.UNAVAILABLE
 
+    def deactivate(self) -> None:
+        """剔旧（T15）：逻辑删除 + 置 UNAVAILABLE；是否允许由应用服务层判定。"""
+        self._deleted = True
+        self._status = ItemStatus.UNAVAILABLE
+
     @abstractmethod
     def item_type(self) -> ItemType:
         ...

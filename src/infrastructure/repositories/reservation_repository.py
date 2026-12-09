@@ -72,6 +72,6 @@ class ReservationRepositoryImpl(ReservationRepository):
         orm = reservation_to_orm(reservation)
         # Reservation 实体持有 created_at，通常由调用方传入；兜底注入（String(19) datetime）。
         if not orm.created_at:
-            orm.created_at = self._clock.now().isoformat()
+            orm.created_at = self._clock.now()
         persistent = persist(self._session, orm, ReservationORM)
         return reservation_to_domain(persistent)

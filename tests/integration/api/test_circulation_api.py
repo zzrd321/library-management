@@ -22,6 +22,7 @@ from src.domain.model import Loan
 from src.infrastructure import orm_models  # noqa: F401  注册全部表
 from src.infrastructure.clock import FixedClock
 from src.infrastructure.db import Base, create_engine_and_session
+from src.infrastructure.orm_models.library_item import LibraryItemORM
 from src.infrastructure.orm_models.loan import LoanORM
 from src.infrastructure.orm_models.reservation import ReservationORM
 from src.infrastructure.repositories.borrow_card_repository import BorrowCardRepositoryImpl
@@ -77,6 +78,11 @@ def _borrow(client: TestClient, reader_id: int, barcode: str) -> TestClient:
     )
 
 
+def _item_id(session, barcode: str) -> int:
+    """按条码取真实副本 id（MySQL 外键要求借阅记录的 item_id 必须存在）。"""
+    return session.query(LibraryItemORM).filter_by(barcode=barcode).one().id
+
+
 # ---------- 业务用例 ----------
 
 def test_borrow_success(client: TestClient):
@@ -111,10 +117,12 @@ def test_borrow_limit_exceeded(client: TestClient, session):
     _create_item(client, "BC001")
     loan_repo = LoanRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
     for n in range(5):
+        barcode = f"BC-L{n}"
+        _create_item(client, barcode)
         loan = Loan(
             id=None,
             reader_id=rid,
-            item_id=9000 + n,
+            item_id=_item_id(session, barcode),
             borrowed_at=date(2026, 10, 1),
             due_date=date(2026, 11, 1),
             returned_at=None,
@@ -135,11 +143,12 @@ def test_borrow_limit_exceeded(client: TestClient, session):
 def test_borrow_overdue(client: TestClient, session):
     rid = _create_reader(client, "R-OVERDUE")
     _create_item(client, "BC001")
+    _create_item(client, "BC-OVD")
     loan_repo = LoanRepositoryImpl(session, FixedClock(date(2026, 10, 1)))
     loan = Loan(
         id=None,
         reader_id=rid,
-        item_id=8000,
+        item_id=_item_id(session, "BC-OVD"),
         borrowed_at=date(2026, 9, 1),
         due_date=date(2026, 9, 20),
         returned_at=None,
@@ -189,7 +198,9 @@ def test_borrow_missing_reader_id(client: TestClient):
         json={"barcode": "BC001"},
         headers={"X-Librarian-Id": "1"},
     )
-    assert resp.status_code == 422
+    # 缺 reader_id → 请求校验失败 → 400 VALIDATION_FAILED（T10 契约）
+    assert resp.status_code == 400
+    assert resp.json()["code"] == "VALIDATION_FAILED"
 
 
 # ---------- 还书用例（UC-012 / FR-012；TC-008~010、TC-017、BR-012） ----------

@@ -32,7 +32,8 @@ def test_register_reader_success(client: TestClient):
 def test_register_duplicate_reader_no(client: TestClient):
     client.post("/api/v1/readers", json=_register_payload())
     resp = client.post("/api/v1/readers", json=_register_payload())
-    assert resp.status_code == 400
+    # T13 起：业务唯一键冲突与 MySQL 1062 同口径 → 409 DUPLICATE_KEY
+    assert resp.status_code == 409
     assert resp.json()["code"] == "DUPLICATE_KEY"
 
 
@@ -45,6 +46,7 @@ def test_register_invalid_category(client: TestClient):
 
 
 def test_register_missing_required(client: TestClient):
-    # 缺少 name 与 reader_category → Pydantic 语法校验失败 → 422
+    # 缺少 name 与 reader_category → 请求校验失败 → 400 VALIDATION_FAILED（T10 契约）
     resp = client.post("/api/v1/readers", json={"reader_no": "x"})
-    assert resp.status_code == 422
+    assert resp.status_code == 400
+    assert resp.json()["code"] == "VALIDATION_FAILED"

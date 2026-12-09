@@ -92,3 +92,14 @@ class PolicyService:
         except Exception:
             self._session.rollback()
             raise
+
+    # ------------------------------------------------------------------ 查询（T19）
+    def list_borrow_policies(self, operator_role: Role) -> list[BorrowPolicy]:
+        if operator_role != Role.SYSTEM_ADMIN:
+            raise PermissionDeniedError("only SYSTEM_ADMIN can view borrow policies")
+        return self._policy_repo.find_all()
+
+    def list_fine_rules(self, operator_role: Role) -> list[FineRule]:
+        if operator_role != Role.SYSTEM_ADMIN:
+            raise PermissionDeniedError("only SYSTEM_ADMIN can view fine rules")
+        return self._fine_rule_repo.find_all()

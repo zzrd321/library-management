@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import List, Optional
 
 from src.domain.common.enums import ItemStatus, ItemType, ReservationStatus
+from src.domain.common.errors import ValidationError
 from src.domain.common.isbn import ISBN
 from src.domain.model.library_item import LibraryItem
 from src.domain.model.reservation import Reservation
@@ -81,6 +82,38 @@ class BookTitle:
         return self._deleted
 
     # ---- 行为 ----
+    def update_bibliographic(
+        self,
+        *,
+        title: Optional[str] = None,
+        authors: Optional[str] = None,
+        isbn: Optional[str] = None,
+        publisher: Optional[str] = None,
+        category_code: Optional[str] = None,
+    ) -> None:
+        """修改书目信息（T15）。``item_type`` 不可修改：它决定罚款规则取值。
+
+        ``title`` 显式传入空串视为非法；``isbn``/``publisher``/``category_code``
+        允许显式置空（None 表示清空，调用方用「未提供」与「置空」区分）。
+        """
+        if title is not None:
+            cleaned = title.strip()
+            if not cleaned:
+                raise ValidationError("title must not be empty")
+            self._title = cleaned
+        if authors is not None:
+            self._authors = authors
+        if isbn is not None:
+            self._isbn = ISBN(isbn)
+        if publisher is not None:
+            self._publisher = publisher or None
+        if category_code is not None:
+            self._category_code = category_code or None
+
+    def deactivate(self) -> None:
+        """逻辑删除标题（T15）；有副本时由应用服务层拒绝。"""
+        self._deleted = True
+
     def add_item(self, item: LibraryItem) -> None:
         self._items.append(item)
 

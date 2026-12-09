@@ -1,40 +1,19 @@
-"""Repository 集成测试 fixture（tests/integration/repositories 子树本地 conftest）。
+"""tests/integration/repositories 子树（T09 起）。
 
-依据：T-03b 计划 G。兄弟目录 infrastructure/conftest 的 fixture 不会自动共享到本目录，
-故在此独立提供 engine / session fixture，并在 Base.metadata.create_all 前 import
-src.infrastructure.orm_models 以注册全部 11 张表（否则建出的库为空）。
-事务由应用服务层管理（C 约束）；本 fixture 不 commit，测试内 flush 即触发 DB 约束校验。
+原文件在 SQLite 时代自带 engine/session fixture。迁移 MySQL 后统一复用
+根 ``tests/conftest.py`` 的 fixture（``library_ms_test`` + 每例 TRUNCATE）。
+
+MySQL 会真正校验外键，故本子树每个用例自动预置最小父行集合（见根 conftest
+的 ``parents``）：readers 1..10、book_titles 1..50、library_items 1..10，
+以及一条已归还的 loan 1。
 """
 
 from __future__ import annotations
 
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from src.infrastructure import orm_models  # noqa: F401  注册 11 张表
-from src.infrastructure.db import Base
 
 
-@pytest.fixture
-def engine():
-    eng = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-        future=True,
-    )
-    Base.metadata.create_all(eng)
-    yield eng
-    eng.dispose()
-
-
-@pytest.fixture
-def session(engine):
-    SessionLocal = sessionmaker(bind=engine, autoflush=False, future=True)
-    sess = SessionLocal()
-    try:
-        yield sess
-    finally:
-        sess.close()
+@pytest.fixture(autouse=True)
+def _auto_parents(parents):
+    """仓库测试自动带父行，避免 1452 外键错误掩盖被测逻辑。"""
+    yield

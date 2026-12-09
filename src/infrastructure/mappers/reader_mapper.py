@@ -3,13 +3,11 @@
 依据：specs/13-database-design.md §7.3（无关子类列置 NULL）；
 specs/05-domain-model.md §7（继承与分类）。
 - to_domain：经 ReaderFactory 按 reader_category 重建 StudentReader / TeacherReader；
-  reader_no(str) → ReaderNumber；registered_at(str) → date。必传 orm.id（D-sti 修正2）。
+  reader_no(str) → ReaderNumber；registered_at 已是 DATE 列，直接取 date（T07）。
 - to_orm：按 isinstance(TeacherReader) 回填 department / grade，并将无关列置 NULL。
 """
 
 from __future__ import annotations
-
-from datetime import date
 
 from src.domain.common.enums import ReaderCategory
 from src.domain.common.reader_number import ReaderNumber
@@ -31,7 +29,7 @@ def to_domain(orm: ReaderORM) -> Reader:
         name=orm.name,
         reader_number=ReaderNumber(orm.reader_no),
         contact=orm.contact,
-        registered_at=date.fromisoformat(orm.registered_at),
+        registered_at=orm.registered_at,
         **extra,
     )
 
@@ -46,6 +44,6 @@ def to_orm(reader: Reader) -> ReaderORM:
         contact=reader.contact,
         grade=(None if is_teacher else reader.grade),
         department=(reader.department if is_teacher else None),
-        registered_at=reader.registered_at.isoformat(),
+        registered_at=reader.registered_at,
         deleted=int(reader.deleted),
     )

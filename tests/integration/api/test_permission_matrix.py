@@ -63,8 +63,8 @@ PERMISSION_CASES = [
     # 普通读者冒用他人预约 → 403（数据归属校验）
     ("POST", f"{BASE}/reservations", {"X-User-Id": "1"},
      {"title_id": 1, "reader_id": 2}, 403, "PERMISSION_DENIED"),
-    # 缺失身份头 → 403
-    ("GET", f"{BASE}/loans", {}, None, 403, "PERMISSION_DENIED"),
+    # 缺失身份 / 凭据 → 401 UNAUTHORIZED（T11：未认证 401，越权 403）
+    ("GET", f"{BASE}/loans", {}, None, 401, "UNAUTHORIZED"),
     # 多身份头冲突 → 400 AMBIGUOUS_IDENTITY
     ("POST", f"{BASE}/cards", {"X-User-Id": "1", "X-Librarian-Id": "1"},
      {"reader_id": 1}, 400, "AMBIGUOUS_IDENTITY"),

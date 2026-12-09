@@ -50,5 +50,11 @@ class ReaderRepositoryImpl(ReaderRepository):
 
     def save(self, reader: Reader) -> Reader:
         orm = reader_to_orm(reader)
+        if orm.id is not None:
+            existing = self._session.get(ReaderORM, orm.id)
+            if existing is not None:
+                # 认证列不随资料编辑变化：to_orm 不含 password_hash，
+                # persist 会按列覆盖，若不显式回填会把口令清空（T11 登录失败）。
+                orm.password_hash = existing.password_hash
         persistent = persist(self._session, orm, ReaderORM)
         return reader_to_domain(persistent)

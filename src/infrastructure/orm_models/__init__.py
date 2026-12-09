@@ -9,6 +9,7 @@ from src.infrastructure.orm_models.borrow_policy import BorrowPolicyORM
 from src.infrastructure.orm_models.book_title import BookTitleORM
 from src.infrastructure.orm_models.fine_record import FineRecordORM
 from src.infrastructure.orm_models.fine_rule import FineRuleORM
+from src.infrastructure.orm_models.import_log import ImportLogORM
 from src.infrastructure.orm_models.librarian import LibrarianORM
 from src.infrastructure.orm_models.library_item import LibraryItemORM
 from src.infrastructure.orm_models.loan import LoanORM
@@ -28,4 +29,5 @@ __all__ = [
     "BorrowPolicyORM",
     "FineRuleORM",
     "FineRecordORM",
+    "ImportLogORM",
 ]

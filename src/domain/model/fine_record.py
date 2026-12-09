@@ -6,10 +6,11 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from src.domain.common.enums import FineStatus, ItemType
+from src.domain.common.errors import ValidationError
 from src.domain.common.money import Money
 
 
@@ -25,6 +26,7 @@ class FineRecord:
         amount: Money,
         status: FineStatus = FineStatus.UNPAID,
         created_at: Optional[date] = None,
+        paid_at: Optional[datetime] = None,
     ) -> None:
         self._id = id
         self._loan_id = loan_id
@@ -33,9 +35,10 @@ class FineRecord:
         self._overdue_days = overdue_days
         self._daily_rate = daily_rate
         self._amount = amount
-        # 本迭代仅产生 UNPAID（Q7 裁决），PAID 留作未来扩展
+        # 本迭代仅产生 UNPAID（Q7 裁决）；T18 起支持缴纳置 PAID
         self._status = status
         self._created_at = created_at
+        self._paid_at = paid_at
 
     # ---- 属性 ----
     @property
@@ -74,5 +77,16 @@ class FineRecord:
     def created_at(self) -> Optional[date]:
         return self._created_at
 
+    @property
+    def paid_at(self) -> Optional[datetime]:
+        return self._paid_at
+
     def is_unpaid(self) -> bool:
         return self._status == FineStatus.UNPAID
+
+    def mark_paid(self, when: datetime) -> None:
+        """缴纳罚款（T18）：UNPAID → PAID 并记录缴纳时间；已缴再缴视为冲突。"""
+        if self._status is FineStatus.PAID:
+            raise ValidationError("fine already paid")
+        self._status = FineStatus.PAID
+        self._paid_at = when

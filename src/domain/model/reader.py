@@ -83,6 +83,23 @@ class Reader(ABC):
     def is_active(self) -> bool:
         return not self._deleted
 
+    def update_profile(self, *, name: Optional[str] = None, contact: Optional[str] = None) -> None:
+        """修改姓名/联系方式（T13 编辑读者）。
+
+        ``reader_no`` 为业务唯一键，不可修改；``name`` 显式传入空串视为非法。
+        """
+        if name is not None:
+            cleaned = name.strip()
+            if not cleaned:
+                raise ValidationError("reader name must not be empty")
+            self._name = cleaned
+        if contact is not None:
+            self._contact = contact.strip()
+
+    def deactivate(self) -> None:
+        """逻辑删除（T13 删除读者）；是否允许删除由应用服务层按在借/欠费判定。"""
+        self._deleted = True
+
     def has_valid_card(self) -> bool:
         return self._borrow_card is not None and self._borrow_card.status == CardStatus.ACTIVE
 
@@ -134,6 +151,10 @@ class StudentReader(Reader):
     def grade(self) -> Optional[str]:
         return self._grade
 
+    def update_grade(self, grade: Optional[str]) -> None:
+        """修改年级（T13；非学生类读者不适用）。"""
+        self._grade = grade
+
     def allowed_categories(self) -> set[ReaderCategory]:
         return {
             ReaderCategory.JUNIOR_COLLEGE,
@@ -153,6 +174,10 @@ class TeacherReader(Reader):
     @property
     def department(self) -> Optional[str]:
         return self._department
+
+    def update_department(self, department: Optional[str]) -> None:
+        """修改院系（T13；仅教师类读者）。"""
+        self._department = department
 
     def allowed_categories(self) -> set[ReaderCategory]:
         return {ReaderCategory.TEACHER}

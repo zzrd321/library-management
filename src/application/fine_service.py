@@ -19,6 +19,7 @@ from src.domain.common.errors import (
     BusinessRuleViolation,
     ConfigurationError,
     EntityNotFoundError,
+    ValidationError,
 )
 from src.domain.common.money import Money
 from src.domain.model import FineRecord, Loan
@@ -27,6 +28,7 @@ from src.infrastructure.clock import Clock
 from src.infrastructure.repositories.fine_record_repository import (
     FineRecordRepositoryImpl,
 )
+from src.infrastructure.repositories.fine_query_repository import FineQueryRepository
 from src.infrastructure.repositories.fine_rule_repository import (
     FineRuleRepositoryImpl,
 )
@@ -46,6 +48,7 @@ class FineService:
         self._loan_repo = LoanRepositoryImpl(session, clock)
         self._item_repo = LibraryItemRepositoryImpl(session, clock)
         self._fine_rule_repo = FineRuleRepositoryImpl(session, clock)
+        self._query = FineQueryRepository(session)
 
     def list_unpaid(
         self,
@@ -140,3 +143,99 @@ class FineService:
         except Exception:
             self._session.rollback()
             raise
+
+    # ------------------------------------------------------------------ 全量查询 / 缴纳（T18）
+    def search(
+        self,
+        operator_id: int,
+        operator_role: Role,
+        *,
+        reader_id: Optional[int] = None,
+        card_no: Optional[str] = None,
+        status: Optional[str] = None,
+        keyword: Optional[str] = None,
+        date_from=None,
+        date_to=None,
+        page: int = 1,
+        size: int = 20,
+    ) -> tuple[list[dict], int]:
+        if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("only LIBRARIAN or SYSTEM_ADMIN can query fines")
+        if status and status.upper() not in ("UNPAID", "PAID"):
+            raise ValidationError("status must be UNPAID or PAID")
+
+        if reader_id is not None and self._reader_repo.get_by_id(reader_id) is None:
+            raise EntityNotFoundError(f"reader {reader_id} not found")
+
+        return self._query.search(
+            reader_id=reader_id,
+            card_no=card_no,
+            status=status.upper() if status else None,
+            keyword=keyword,
+            date_from=date_from,
+            date_to=date_to,
+            page=page,
+            size=size,
+        )
+
+    def my_fines(
+        self,
+        operator_id: int,
+        operator_role: Role,
+        *,
+        status: Optional[str] = None,
+        page: int = 1,
+        size: int = 20,
+    ) -> tuple[list[dict], int]:
+        if operator_role is not Role.READER:
+            raise PermissionDeniedError("only READER can use /fines/me")
+        status_value = None
+        if status:
+            if status.upper() not in ("UNPAID", "PAID"):
+                raise ValidationError("status must be UNPAID or PAID")
+            status_value = status.upper()
+        return self._query.search(
+            reader_id=operator_id,
+            status=status_value,
+            page=page,
+            size=size,
+        )
+
+    def summary(self, operator_role: Role) -> dict:
+        if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("only LIBRARIAN or SYSTEM_ADMIN can view fine summary")
+        return self._query.summary(self._clock.now())
+
+    def get_by_id(self, operator_role: Role, fine_id: int) -> dict:
+        if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("only LIBRARIAN or SYSTEM_ADMIN can view fines")
+        row = self._query.get(fine_id)
+        if row is None:
+            raise EntityNotFoundError(f"fine {fine_id} not found")
+        return row
+
+    def pay(self, operator_role: Role, fine_id: int) -> dict:
+        """缴纳罚款：UNPAID → PAID + paid_at；已缴再缴 → 409。"""
+        if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("only LIBRARIAN or SYSTEM_ADMIN can pay fines")
+
+        record = self._fine_record_repo.get_by_id(fine_id)
+        if record is None:
+            raise EntityNotFoundError(f"fine {fine_id} not found")
+        if not record.is_unpaid():
+            raise BusinessRuleViolation(
+                "fine already paid", details={"reason": "ALREADY_PAID"}
+            )
+
+        record.mark_paid(self._clock.now())
+        try:
+            self._fine_record_repo.save(record)
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
+        detail = self._query.get(fine_id)
+        if detail is None:  # pragma: no cover - 刚更新必然存在
+            raise EntityNotFoundError(f"fine {fine_id} not found")
+        return detail

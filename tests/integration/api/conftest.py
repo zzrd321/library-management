@@ -1,7 +1,7 @@
-"""T-06 集成测试 fixture（API 层）。
+"""API 层集成测试 fixture（T09 起复用根 conftest 的 MySQL engine/session）。
 
-依据：T-06 计划。engine 用 :memory: + StaticPool 共享同一连接；session / client
-经 app.dependency_overrides 注入，便于确定性测试（FixedClock 注入系统日期）。
+- ``seed``：写入 5 条借阅规则 + 5 条罚款规则（Repository 路径）；
+- ``client``：覆盖 get_session / get_clock，注入 MySQL 会话与 FixedClock。
 """
 
 from __future__ import annotations
@@ -10,39 +10,11 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from src.api.dependencies import get_clock, get_session
-from src.infrastructure import orm_models  # noqa: F401  注册 11 张表
 from src.infrastructure.clock import FixedClock
-from src.infrastructure.db import Base, init_db
 from src.infrastructure.seed import seed_database
 from src.main import app
-
-
-@pytest.fixture
-def engine():
-    eng = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-        future=True,
-    )
-    Base.metadata.create_all(eng)
-    yield eng
-    eng.dispose()
-
-
-@pytest.fixture
-def session(engine):
-    SessionLocal = sessionmaker(bind=engine, autoflush=False, future=True)
-    sess = SessionLocal()
-    try:
-        yield sess
-    finally:
-        sess.close()
 
 
 @pytest.fixture

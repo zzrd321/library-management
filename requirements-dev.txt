@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.1.1
+py>=1.11
+httpx==0.28.1
+matplotlib>=3.8
+numpy>=1.26

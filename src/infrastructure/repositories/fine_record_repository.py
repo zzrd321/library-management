@@ -45,6 +45,6 @@ class FineRecordRepositoryImpl(FineRecordRepository):
         orm = fine_record_to_orm(record)
         # 实体 created_at 为 None 时注入（String(10) 日期）；有值则保留（mapper 已写入）。
         if not orm.created_at:
-            orm.created_at = self._clock.today().isoformat()
+            orm.created_at = self._clock.today()
         persistent = persist(self._session, orm, FineRecordORM)
         return fine_record_to_domain(persistent)

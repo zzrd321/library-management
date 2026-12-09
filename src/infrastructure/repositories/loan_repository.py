@@ -57,15 +57,15 @@ class LoanRepositoryImpl(LoanRepository):
         orms = (
             self._session.query(LoanORM)
             .filter_by(reader_id=reader_id, status="ACTIVE")
-            .filter(LoanORM.due_date < today.isoformat())
+            .filter(LoanORM.due_date < today)
             .all()
         )
         return [loan_to_domain(orm) for orm in orms]
 
     def save(self, loan: Loan) -> Loan:
         orm = loan_to_orm(loan)
-        # 方案 A：领域实体无 created_at，直接在 ORM 层注入（String(19) datetime）。
+        # 方案 A：领域实体无 created_at，直接在 ORM 层注入（DATETIME 列，T07）。
         if not orm.created_at:
-            orm.created_at = self._clock.now().isoformat()
+            orm.created_at = self._clock.now()
         persistent = persist(self._session, orm, LoanORM)
         return loan_to_domain(persistent)

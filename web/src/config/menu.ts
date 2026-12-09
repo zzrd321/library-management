@@ -25,40 +25,39 @@ export const MENU_GROUPS: MenuGroup[] = [
     title: '总览',
     items: [
       { path: '/home', title: '工作台' },
-      { path: '/dashboard', title: '仪表盘', pending: true },
+      { path: '/dashboard', title: '仪表盘' },
     ],
   },
   {
     title: '读者服务',
     items: [
-      { path: '/readers', title: '读者管理', roles: ['librarian', 'admin'], pending: true },
-      { path: '/cards', title: '借阅证管理', roles: ['admin'], pending: true },
+      { path: '/readers', title: '读者管理', roles: ['librarian', 'admin'] },
+      { path: '/cards', title: '借阅证管理', roles: ['admin'] },
     ],
   },
   {
     title: '馆藏',
     items: [
-      { path: '/titles', title: '图书编目', roles: ['librarian', 'admin'], pending: true },
-      { path: '/catalog', title: '馆藏检索', pending: true },
+      { path: '/titles', title: '图书编目', roles: ['librarian', 'admin'] },
+      { path: '/catalog', title: '馆藏检索' },
     ],
   },
   {
     title: '流通',
     items: [
-      { path: '/circulation', title: '借还工作台', roles: ['librarian', 'admin'], pending: true },
-      { path: '/loans', title: '借阅记录', pending: true },
-      { path: '/reservations', title: '预约管理', pending: true },
-      { path: '/fines', title: '罚款管理', roles: ['librarian', 'admin'], pending: true },
+      { path: '/circulation', title: '借还工作台', roles: ['librarian', 'admin'] },
+      { path: '/loans', title: '借阅记录' },
+      { path: '/reservations', title: '预约管理' },
+      { path: '/fines', title: '罚款管理', roles: ['librarian', 'admin'] },
     ],
   },
   {
     title: '系统',
     items: [
-      { path: '/policies', title: '规则配置', roles: ['admin'], pending: true },
-      { path: '/admins', title: '管理员管理', roles: ['admin'], pending: true },
-      { path: '/me', title: '个人中心', roles: ['reader'], pending: true },
-      { path: '/system', title: '系统工具', roles: ['admin'], pending: true },
-      { path: '/dev/components', title: '组件演示（C）' },
+      { path: '/policies', title: '规则配置', roles: ['admin'] },
+      { path: '/admins', title: '管理员管理', roles: ['admin'] },
+      { path: '/me', title: '个人中心', roles: ['reader'] },
+      { path: '/system', title: '系统工具', roles: ['admin'] },
     ],
   },
 ]

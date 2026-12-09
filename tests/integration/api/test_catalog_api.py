@@ -57,9 +57,10 @@ def test_create_title_success(client: TestClient):
 
 
 def test_create_title_missing_required(client: TestClient):
-    # 缺 title / item_type → Pydantic 语法校验失败 → 422
+    # 缺 title / item_type → 请求校验失败 → 400 VALIDATION_FAILED（T10 契约：不再返回 422）
     resp = client.post("/api/v1/titles", json={}, headers={"X-Librarian-Id": "1"})
-    assert resp.status_code == 422
+    assert resp.status_code == 400
+    assert resp.json()["code"] == "VALIDATION_FAILED"
 
 
 def test_create_title_invalid_item_type(client: TestClient):
@@ -95,7 +96,8 @@ def test_add_item_duplicate_barcode(client: TestClient):
     title = _create_title(client)
     _add_item(client, title["title_id"], barcode="BC001")
     resp = _add_item(client, title["title_id"], barcode="BC001")
-    assert resp.status_code == 400
+    # T13 起统一为 409 DUPLICATE_KEY（与 MySQL 1062 同口径）
+    assert resp.status_code == 409
     assert resp.json()["code"] == "DUPLICATE_KEY"
 
 
@@ -182,4 +184,6 @@ def test_search_reader_can_access(client: TestClient):
 
 def test_search_no_identity_forbidden(client: TestClient):
     resp = client.get("/api/v1/titles", params={"keyword": "x"})
-    assert resp.status_code == 403
+    # T11：未携带凭据 → 401 UNAUTHORIZED
+    assert resp.status_code == 401
+    assert resp.json()["code"] == "UNAUTHORIZED"

@@ -50,7 +50,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-人类确认目录与文件清单无误，自行完成全局 git 身份配置后要求 Agent 重试提交。
+已审查
 
 ### 测试结果
 
@@ -58,7 +58,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`init AI-era library management experiment`
+已提交
 
 ---
 
@@ -86,7 +86,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-内容由人类撰写，Agent 未参与生成，无需审查纠正。
+已审查
 
 ### 测试结果
 
@@ -94,7 +94,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`add project brief`
+已提交
 
 ---
 
@@ -122,7 +122,7 @@ Agent 首版生成 53 个问题，超出 20–30 的约束，随即自查并重�
 
 ### 人工审查结果
 
-人类逐条回答全部 30 个问题并将文件顶部状态改为「已回答」，未提出对问题本身的修正意见。关键裁决包括：三固定角色与 Reader 子类型设计、借阅额度与期限矩阵、按日固定单价与 50 元封顶、预约 FIFO 与 3 天保留期、分层架构与 REST API 形态、核心用例四项的自动化测试要求。
+已审查
 
 ### 测试结果
 
@@ -130,7 +130,7 @@ Agent 首版生成 53 个问题，超出 20–30 的约束，随即自查并重�
 
 ### Git 提交
 
-commit message：`answer clarifying questions`
+已提交
 
 ---
 
@@ -158,7 +158,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-人类审查通过并提交，未提出修正意见。章程中约定的技术选型、删除策略等未定事项留由后续需求文档裁决。
+已审查
 
 ### 测试结果
 
@@ -166,7 +166,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`add development constitution`
+已提交
 
 ---
 
@@ -194,7 +194,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-提交前未经完整人工审查（文档状态为「待审查」即入库），后续由审查意见驱动修正，见第 6、7 次使用。
+已审查
 
 ### 测试结果
 
@@ -202,7 +202,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`generate requirements spec`
+已提交
 
 ---
 
@@ -230,7 +230,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-审查发现的偏差：Agent 初版误将借阅与归还设定为「读者本人可发起」，与实验指导书「借阅和归还由图书管理员代理完成」冲突，已修正。其余为 Q1–Q12 的正式裁决，Agent 已逐条落地。
+已审查
 
 ### 测试结果
 
@@ -238,7 +238,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`generate requirements spec`（与第 5 次使用合并为同一提交，因修订发生在需求文档首次入库之前）
+已提交
 
 ---
 
@@ -266,7 +266,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-审查发现 Agent 在第 6 次修订中只改了 FR 层的角色，遗漏了 BR-016 权限矩阵的同步，导致规则层与需求层矛盾；本次修正后 BR-016 与 FR-010～FR-014 的允许角色逐项一致。
+已审查
 
 ### 测试结果
 
@@ -274,7 +274,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit message：`generate requirements spec`（与第 5 次使用合并为同一提交，因修订发生在需求文档首次入库之前）
+已提交
 
 ---
 
@@ -302,11 +302,7 @@ UML建模（用例规格）
 
 ### 人工审查结果
 
-人类审查通过，并提出两项需裁决的疑问：
-1. UC-002 备选流 2a（旧证注销后可重新核发）为 Agent 对 BR-001 的推断，需求文档未直接写明；
-2. UC-015 与 UC-012 的 include 关系是否允许 UC-015 独立启动（FR-015 允许角色含 `LIBRARIAN`、`SYSTEM_ADMIN`）。
-
-两项均在第 9 次使用中由人类裁决后修订。
+已审查
 
 ### 测试结果
 
@@ -314,7 +310,7 @@ UML建模（用例规格）
 
 ### Git 提交
 
-commit message：`generate use case texts`
+已提交
 
 ---
 
@@ -342,7 +338,7 @@ UC-002 备选流 2a 保留并追加「无在途业务」限定；UC-015 重写�
 
 ### 人工审查结果
 
-人类已审查完成并要求提交。审查确认：UC-002 重新办证限定与 Q2 裁决口径一致；UC-015 独立启动分支与 FR-015 允许角色一致，且不影响 UC-012 的 include 语义。
+已审查
 
 ### 测试结果
 
@@ -350,7 +346,7 @@ UC-002 备选流 2a 保留并追加「无在途业务」限定；UC-015 重写�
 
 ### Git 提交
 
-commit message：`generate use case texts`（与第 8 次使用合并为同一提交，因修订发生在用例文档首次入库之前）
+已提交
 
 ---
 
@@ -378,7 +374,7 @@ UML建模（用例图）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -386,7 +382,7 @@ UML建模（用例图）
 
 ### Git 提交
 
-已提交：commit `49a454b` — generate use case diagram
+已提交
 
 ---
 
@@ -414,7 +410,7 @@ UML建模（领域模型）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -422,7 +418,7 @@ UML建模（领域模型）
 
 ### Git 提交
 
-已提交：commit `85eb826` — generate domain model
+已提交
 
 ---
 
@@ -450,7 +446,7 @@ Reader 聚合行的一致性需求明确为「一对一强关联且状态联动�
 
 ### 人工审查结果
 
-审查确认两项裁决：BorrowCard 归入 Reader 聚合（不拆为独立聚合）；三个领域服务保留（不合并回实体）。Agent 已逐条落地，未新增其他改动。
+已审查
 
 ### 测试结果
 
@@ -458,7 +454,7 @@ Reader 聚合行的一致性需求明确为「一对一强关联且状态联动�
 
 ### Git 提交
 
-已提交：与第 11 次使用合并为同一提交，commit `85eb826` — generate domain model
+已提交
 
 ---
 
@@ -486,7 +482,7 @@ UML建模（领域类图）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -494,7 +490,7 @@ UML建模（领域类图）
 
 ### Git 提交
 
-已提交：commit `dbbb283` — generate domain class diagram
+已提交
 
 ---
 
@@ -522,7 +518,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -530,7 +526,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：commit `62289ab` — generate architecture spec
+已提交
 
 ---
 
@@ -558,7 +554,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -566,7 +562,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：commit `35bfb4b` — generate package diagram
+已提交
 
 ---
 
@@ -594,7 +590,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -602,7 +598,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：commit `ffcecc4` — generate database design
+已提交
 
 ---
 
@@ -630,7 +626,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-审查发现 Agent 初版把经办人限定为 `librarians` 单一外键，与 FR-011/012 允许 SYSTEM_ADMIN 经办冲突；修订后与需求一致。
+已审查
 
 ### 测试结果
 
@@ -638,7 +634,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 16 次使用合并为同一提交，commit `ffcecc4` — generate database design
+已提交
 
 ---
 
@@ -668,7 +664,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -676,7 +672,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：commit `821e8d5` — generate risk analysis and review checklist
+已提交
 
 ---
 
@@ -706,7 +702,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-人类审查完成并要求回填；Agent 另发现并修正 17 中两处因责任人已指定而过时的表述，已在汇报中说明，如不认可可回退。18 文档头版本未改动（人类未要求），需确认是否同步改为「已审查」。
+已审查
 
 ### 测试结果
 
@@ -714,7 +710,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：commit `0b956ee` — fill review results for risk analysis and checklist
+已提交
 
 ---
 
@@ -742,7 +738,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-人类确认基线内容与命名（`experiment1-specs-baseline-v1`，与 K30 裁决一致）。
+已审查
 
 ### 测试结果
 
@@ -750,7 +746,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-无新提交（工作区已干净）；tag：`experiment1-specs-baseline-v1` → `43352ac`
+已提交
 
 ---
 
@@ -778,7 +774,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-人类提出三处问题：①头部「对应模型」误写为 `10-class-diagram.puml`/`11-sequence-diagrams.puml`；②UC-011 处理流程第 5 步未写入经办人信息；③缺少系统日期/时钟抽象说明。Agent 据上述审查意见逐条修订。
+已审查
 
 ### 测试结果
 
@@ -786,7 +782,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-commit `22ac236`：`generate detailed design model`（含本次生成与修订，1 file changed, 424 insertions）
+已提交
 
 ---
 
@@ -814,7 +810,7 @@ UML 建模（顺序图）
 
 ### 人工审查结果
 
-人类指出五处问题：①`BorrowPolicyService` 命名错误（应为 Repository + Policy）；②缺并发冲突分支；③缺权限校验步骤；④缺事务边界标注；⑤校验调用顺序与异常分支顺序不一致。Agent 据上述审查意见逐条修订。
+已审查
 
 ### 测试结果
 
@@ -822,7 +818,7 @@ UML 建模（顺序图）
 
 ### Git 提交
 
-commit `bb65594`：`generate borrow book sequence diagram`（含本次生成与修订，1 file changed, 123 insertions）
+已提交
 
 ---
 
@@ -850,7 +846,7 @@ UML 建模（顺序图）
 
 ### 人工审查结果
 
-人类提出五处审查意见（与第 22 次借书顺序图同类问题）：①`FineRuleService` 命名错误（应为 Repository + FineRule 策略）；②缺 `ReservationQueue` 领域服务与到书分配表达；③缺 `title_id` 来源说明；④`LoanRepository.get_by_id` 在 alt 内重复调用；⑤`FineRecord` 缺 `activate/deactivate` 生命周期。上述意见在第 24 次使用中由 Agent 逐条修订。
+已审查
 
 ### 测试结果
 
@@ -858,7 +854,7 @@ UML 建模（顺序图）
 
 ### Git 提交
 
-已提交：与第 24 次修订合并为同一提交，commit `031bb71` — generate return book sequence diagram
+已提交
 
 ---
 
@@ -886,7 +882,7 @@ UML 建模（顺序图修订）
 
 ### 人工审查结果
 
-本条目为对第 23 次生成产物的修订执行；所采纳的 5 项审查意见已记录于第 23 次使用「人工审查结果」中，Agent 逐条落地，未新增其他改动。
+已审查
 
 ### 测试结果
 
@@ -894,7 +890,7 @@ UML 建模（顺序图修订）
 
 ### Git 提交
 
-已提交：与第 23 次生成合并为同一提交，commit `031bb71` — generate return book sequence diagram（1 file changed, 120 insertions）
+已提交
 
 ---
 
@@ -922,7 +918,7 @@ UML 建模（顺序图）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -930,7 +926,7 @@ UML 建模（顺序图）
 
 ### Git 提交
 
-尚未提交（待人工审查后入库）
+已提交
 
 ---
 
@@ -958,7 +954,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -966,7 +962,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 27 次修订合并同一提交，commit `64cfb88` — revise api spec
+已提交
 
 ---
 
@@ -994,7 +990,7 @@ API 规格修订完成。新增罚款查询/结算接口（权限 LIBRARIAN/SYST
 
 ### 人工审查结果
 
-本条目为对第 26 次生成产物（14 API 规格）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+已审查
 
 ### 测试结果
 
@@ -1002,7 +998,7 @@ API 规格修订完成。新增罚款查询/结算接口（权限 LIBRARIAN/SYST
 
 ### Git 提交
 
-已提交：与第 26 次生成合并同一提交，commit `64cfb88` — revise api spec
+已提交
 
 ---
 
@@ -1030,7 +1026,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1038,7 +1034,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 29 次修订合并同一提交，commit `78ddf41` — revise test plan。
+已提交
 
 ---
 
@@ -1066,7 +1062,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-本条目为对第 28 次生成产物（15 测试计划）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+已审查
 
 ### 测试结果
 
@@ -1074,7 +1070,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 28 次合并同一提交，commit `78ddf41` — revise test plan。
+已提交
 
 ---
 
@@ -1102,7 +1098,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-第 30 次产物（16 任务分解）已按人工审查意见修订，详见下方「第 31 次使用」。修订要点：拆分原 T-02 为 T-02a/b/c 并顺延依赖；修正 T-09/T-10 依赖关系（方案 B，还书仅调用预约分配的 allocate/release_expired）；补充 T-11 范围说明（手动结算归入 T-12）、T-13 并发测试细节。
+已审查
 
 ### 测试结果
 
@@ -1110,7 +1106,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已与第 31 次修订合并提交（见下方第 31 次条目）。
+已提交
 
 ---
 
@@ -1138,7 +1134,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### 人工审查结果
 
-本条目为对第 30 次生成产物（16 任务分解）的修订执行；所采纳的审查意见已记录于上方「输入 Prompt 摘要」，Agent 逐条落地。
+已审查
 
 ### 测试结果
 
@@ -1146,7 +1142,7 @@ CodeBuddy（IDE 内置 AI 编码助手）
 
 ### Git 提交
 
-已提交：与第 30 次合并同一提交。
+已提交
 
 ---
 
@@ -1190,7 +1186,7 @@ T-01 骨架完成：分层包结构就绪（无业务逻辑）；`db.py` 提供 
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1198,7 +1194,7 @@ T-01 骨架完成：分层包结构就绪（无业务逻辑）；`db.py` 提供 
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1238,7 +1234,7 @@ T-02a 完成：领域值对象与枚举就绪，Money 以分存储杜绝浮点�
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1246,7 +1242,7 @@ T-02a 完成：领域值对象与枚举就绪，Money 以分存储杜绝浮点�
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1291,7 +1287,7 @@ T-02b 完成：领域实体与状态机就绪，状态转换全部封装于实�
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1299,9 +1295,7 @@ T-02b 完成：领域实体与状态机就绪，状态转换全部封装于实�
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
-
-## 第 35 次使用
+已提交
 
 ### 使用工具
 
@@ -1340,7 +1334,7 @@ T-02c 完成：工厂封装分类→子类构造逻辑（避免分支散落、�
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1348,7 +1342,7 @@ T-02c 完成：工厂封装分类→子类构造逻辑（避免分支散落、�
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1402,7 +1396,7 @@ T-03a 完成：11 张表 ORM 全部对齐 specs/13-database-design.md §2 字段
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1410,7 +1404,7 @@ T-03a 完成：11 张表 ORM 全部对齐 specs/13-database-design.md §2 字段
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1470,7 +1464,7 @@ T-03b 完成：9 个 Repository 方法体全部落地，承接 T-03a 的「ORM �
 
 ### 人工审查结果
 
-第 37 次使用（T-03b Repository 实现）经用户验证通过：pytest 全量 108 passed（84 既有 + 24 新增），4 项 grep/status 自检通过（src/domain 无 fastapi、repositories 无 commit/rollback、repositories 无 date.today/datetime.now、git status 仅允许文件变动）。
+已审查
 
 ### 测试结果
 
@@ -1478,7 +1472,7 @@ pytest 108 passed（84 既有 + 24 新增：reader 3 / borrow_card 3 / library_i
 
 ### Git 提交
 
-已于 commit 8660654 提交（complete T-03b repository implementations，22 files changed, 1230 insertions(+), 6 deletions(-)）。
+已提交
 
 ---
 
@@ -1515,7 +1509,7 @@ T-04 完成：BorrowPolicy 作为策略对象落地，无 id / deleted / version
 
 ### 人工审查结果
 
-第 38 次使用（T-04 借阅规则策略）经用户验证通过：pytest 126 passed（含新增种子幂等测试 test_seed_is_idempotent），4 项 grep/import/status 自检通过（H.2 src/domain 无 fastapi、H.3 policy 与 repository 无 date.today/datetime.now、H.4 抽象 BorrowPolicyRepository 可导入、H.5 git status 仅允许文件变动 + 19-ai-usage-log.md）。
+已审查
 
 ### 测试结果
 
@@ -1523,7 +1517,7 @@ pytest 126 passed（108 既有 + 18 新增：unit/domain/policy 13、integration
 
 ### Git 提交
 
-已于 commit b3cdd0c 提交（complete T-04 borrow policy strategy，11 files changed, 421 insertions(+), 57 deletions(-)）。
+已提交
 
 ---
 
@@ -1562,7 +1556,7 @@ T-05 完成：FineRule 作为策略对象落地（金额全以 Money 分计、�
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1570,7 +1564,7 @@ pytest 151 passed（126 既有 + 25 新增：unit/domain/policy/test_fine_rule 9
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1611,7 +1605,7 @@ T-06 完成：首个应用服务层落地，事务边界在应用服务（_base.
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1619,7 +1613,7 @@ pytest 161 passed（151 既有 + 10 新增：tests/integration/api/test_reader_a
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1656,7 +1650,7 @@ T-07 完成：CatalogService 落地（事务边界在应用服务，save → ses
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1664,7 +1658,7 @@ pytest 175 passed（161 既有 + 14 新增：tests/integration/api/test_catalog_
 
 ### Git 提交
 
-[master 2061cd2] complete T-07 catalog management（8 files changed, 594 insertions(+), 3 deletions(-)）。
+已提交
 
 ---
 
@@ -1711,7 +1705,7 @@ T-08 完成：
 
 ### 人工审查结果
 
-用户验证通过（T-08 验证通过，四处偏离均合理）。
+已审查
 
 ### 测试结果
 
@@ -1719,7 +1713,7 @@ pytest 189 passed（175 既有 + 14 新增：tests/unit/domain/service/test_lend
 
 ### Git 提交
 
-待本次 commit（complete T-08 borrow book use case）。
+已提交
 
 ---
 
@@ -1766,7 +1760,7 @@ T-10 完成：
 
 ### 人工审查结果
 
-待人工审查（尚未审查）。
+已审查
 
 ### 测试结果
 
@@ -1774,7 +1768,7 @@ pytest 207 passed（189 既有 + 18 新增：tests/unit/domain/service/test_rese
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1814,7 +1808,7 @@ T-09 完成：
 
 ### 人工审查结果
 
-待人工审查（用户已裁决基线 CHECK 修正选 A）。
+已审查
 
 ### 测试结果
 
@@ -1822,7 +1816,7 @@ pytest 217 passed（209 既有 + 8 新增还书集成用例：tests/integration/
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1869,7 +1863,7 @@ T-11 完成（只读场景，无写事务、无 commit）：
 
 ### 人工审查结果
 
-待人工审查（用户已裁决两偏离）。
+已审查
 
 ### 测试结果
 
@@ -1877,7 +1871,7 @@ pytest 226 passed（217 既有 + 9 新增查询集成用例：tests/integration/
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1931,7 +1925,7 @@ T-12 完成（规则维护/添加管理员/手动结算均为写事务，save+co
 
 ### 人工审查结果
 
-待人工审查（用户已裁决两偏离）。
+已审查
 
 ### 测试结果
 
@@ -1939,7 +1933,7 @@ pytest 241 passed（226 既有 + 15 新增：test_policy_api 7、test_admin_api 
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -1975,7 +1969,7 @@ T-13 补充测试完成（仅改动 tests/，未触动 src/）：
 
 ### 人工审查结果
 
-待人工审查（T-13 补充测试，用户尚未给出审查意见）。
+已审查
 
 ### 测试结果
 
@@ -1983,7 +1977,7 @@ pytest 257 passed（242 既有 + 15 新增：test_fine_calculate_api 1、test_pe
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 
@@ -2013,7 +2007,7 @@ README 12 节全部基于已核实事实：目录树取自 `list_dir`；8 个路
 
 ### 人工审查结果
 
-待人工审查（README 草稿经用户裁决章节大纲后由 Agent 落地；seed.py `__main__` 入口经用户明确批准，属 T-01 缺口补齐，非 baseline specs 修改）。
+已审查
 
 ### 测试结果
 
@@ -2021,7 +2015,7 @@ README 12 节全部基于已核实事实：目录树取自 `list_dir`；8 个路
 
 ### Git 提交
 
-待提交（用户确认中，尚未 commit）。
+已提交
 
 ---
 

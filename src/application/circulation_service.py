@@ -33,6 +33,7 @@ from src.infrastructure.repositories.book_title_repository import BookTitleRepos
 from src.infrastructure.repositories.fine_record_repository import FineRecordRepositoryImpl
 from src.infrastructure.repositories.fine_rule_repository import FineRuleRepositoryImpl
 from src.infrastructure.repositories.library_item_repository import LibraryItemRepositoryImpl
+from src.infrastructure.repositories.loan_query_repository import LoanQueryRepository
 from src.infrastructure.repositories.loan_repository import LoanRepositoryImpl
 from src.infrastructure.repositories.reader_repository import ReaderRepositoryImpl
 from src.infrastructure.repositories.reservation_repository import ReservationRepositoryImpl
@@ -51,13 +52,15 @@ class CirculationService:
         self._reservation_repo = ReservationRepositoryImpl(session, clock)
         self._fine_rule_repo = FineRuleRepositoryImpl(session, clock)
         self._fine_record_repo = FineRecordRepositoryImpl(session, clock)
+        self._loan_query = LoanQueryRepository(session)
 
     def borrow_book(
         self,
         operator_id: int,
         operator_role: Role,
-        reader_id: int,
+        reader_id: Optional[int],
         barcode: str,
+        card_no: Optional[str] = None,
     ) -> Loan:
         # 1. 权限校验（应用服务层，BR-016 / NFR-003；读者不得自行发起，§7.1 裁决）
         if operator_role not in (Role.LIBRARIAN, Role.SYSTEM_ADMIN):
@@ -65,9 +68,16 @@ class CirculationService:
                 "only LIBRARIAN or SYSTEM_ADMIN can initiate a borrow"
             )
 
-        # 2. 缺参数按权限不足处理（reader_id 必填）
-        if reader_id is None:
-            raise PermissionDeniedError("reader_id is required")
+        # 2. 入参二选一：reader_id 或 card_no（工作台直接扫证号）
+        if reader_id is None and not card_no:
+            raise ValidationError("either reader_id or card_no is required")
+        if reader_id is not None and card_no:
+            raise ValidationError("provide only one of reader_id / card_no")
+        if card_no:
+            card = self._card_repo.find_by_card_no(card_no)
+            if card is None:
+                raise EntityNotFoundError(f"card {card_no} not found")
+            reader_id = card.reader_id
 
         # 3. 加载 Reader（不存在 → EntityNotFoundError）
         reader = self._reader_repo.get_by_id(reader_id)
@@ -219,7 +229,8 @@ class CirculationService:
         try:
             self._loan_repo.save(loan)
             if fine_record is not None:
-                self._fine_record_repo.save(fine_record)
+                # 保存后回填 id（ReturnResult 需要 fine_id）
+                fine_record = self._fine_record_repo.save(fine_record)
             if allocated is not None:
                 self._reservation_repo.save(allocated)
             self._item_repo.save(item)
@@ -278,3 +289,73 @@ class CirculationService:
             barcode = str(item.barcode) if item is not None else ""
             result.append((loan, barcode, fine_record))
         return result
+
+    # ------------------------------------------------------------------ 查询（T16）
+    def search_loans(
+        self,
+        operator_id: int,
+        operator_role: Role,
+        *,
+        reader_id: Optional[int] = None,
+        card_no: Optional[str] = None,
+        barcode: Optional[str] = None,
+        keyword: Optional[str] = None,
+        status: Optional[str] = None,
+        overdue_only: bool = False,
+        borrowed_from=None,
+        borrowed_to=None,
+        page: int = 1,
+        size: int = 20,
+    ) -> tuple[list[dict], int]:
+        """借阅全量查询（UC-013 / T16）：馆员可查全馆，读者强制只看本人。"""
+        if operator_role not in (Role.READER, Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("role not allowed to query loans")
+
+        if status and status.upper() not in ("ACTIVE", "RETURNED"):
+            raise ValidationError("status must be ACTIVE or RETURNED")
+
+        if operator_role == Role.READER:
+            # 读者只能查本人：显式指定他人 → 403；证号必须属于本人
+            if reader_id is not None and reader_id != operator_id:
+                raise PermissionDeniedError("cannot query loans of another reader")
+            if card_no:
+                card = self._card_repo.find_by_card_no(card_no)
+                if card is None or card.reader_id != operator_id:
+                    raise PermissionDeniedError("cannot query loans of another reader")
+            reader_id = operator_id
+            card_no = None
+        else:
+            # 馆员/管理员：指定读者/证号时先校验存在性（不存在 → 404）
+            if card_no:
+                card = self._card_repo.find_by_card_no(card_no)
+                if card is None:
+                    raise EntityNotFoundError(f"card {card_no} not found")
+                if reader_id is not None and reader_id != card.reader_id:
+                    raise ValidationError("reader_id does not match card_no")
+                reader_id = card.reader_id
+            if reader_id is not None and self._reader_repo.get_by_id(reader_id) is None:
+                raise EntityNotFoundError(f"reader {reader_id} not found")
+
+        return self._loan_query.search(
+            reader_id=reader_id,
+            card_no=card_no,
+            barcode=barcode,
+            keyword=keyword,
+            status=status,
+            overdue_only=overdue_only,
+            borrowed_from=borrowed_from,
+            borrowed_to=borrowed_to,
+            page=page,
+            size=size,
+            today=self._clock.today(),
+        )
+
+    def get_loan(self, operator_id: int, operator_role: Role, loan_id: int) -> dict:
+        if operator_role not in (Role.READER, Role.LIBRARIAN, Role.SYSTEM_ADMIN):
+            raise PermissionDeniedError("role not allowed to query loans")
+        row = self._loan_query.get(loan_id, today=self._clock.today())
+        if row is None:
+            raise EntityNotFoundError(f"loan {loan_id} not found")
+        if operator_role == Role.READER and row["reader_id"] != operator_id:
+            raise PermissionDeniedError("cannot query loans of another reader")
+        return row

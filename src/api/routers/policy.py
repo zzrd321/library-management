@@ -22,10 +22,62 @@ from src.domain.common.enums import ItemType, ReaderCategory, Role
 from src.domain.common.money import Money
 from src.infrastructure.clock import Clock
 
-router = APIRouter(prefix="/api/v1/policies", tags=["policies"])
+router = APIRouter(prefix="/api/v1/policies", tags=["规则维护"])
 
 
-@router.put("/borrow-rules", status_code=200, response_model=BorrowPolicyView)
+@router.get(
+    "/borrow-rules",
+    response_model=list[BorrowPolicyView],
+    summary="查询借阅规则",
+    description="返回 5 类读者的借阅规则（最大册数与借阅天数），不分页。",
+)
+def list_borrow_policies(
+    operator: tuple[int, Role] = Depends(require_role(Role.SYSTEM_ADMIN)),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> list[BorrowPolicyView]:
+    service = PolicyService(session, clock)
+    return [
+        BorrowPolicyView(
+            category=policy.category,
+            max_books=policy.max_books,
+            loan_days=policy.loan_days,
+            updated_at=policy.updated_at.isoformat() if policy.updated_at else None,
+        )
+        for policy in service.list_borrow_policies(operator[1])
+    ]
+
+
+@router.get(
+    "/fine-rules",
+    response_model=list[FineRuleView],
+    summary="查询罚款规则",
+    description="返回 5 类借出物类型的日单价与封顶金额（元），不分页。",
+)
+def list_fine_rules(
+    operator: tuple[int, Role] = Depends(require_role(Role.SYSTEM_ADMIN)),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> list[FineRuleView]:
+    service = PolicyService(session, clock)
+    return [
+        FineRuleView(
+            item_type=rule.item_type,
+            daily_rate=float(rule.daily_rate.as_yuan()),
+            cap=float(rule.cap.as_yuan()),
+            updated_at=rule.updated_at.isoformat() if rule.updated_at else None,
+        )
+        for rule in service.list_fine_rules(operator[1])
+    ]
+
+
+@router.put(
+    "/borrow-rules",
+    status_code=200,
+    response_model=BorrowPolicyView,
+    summary="维护借阅规则",
+    description="仅系统管理员。按读者类别设置最大借阅册数与借阅天数。",
+)
 def save_borrow_policy(
     payload: SaveBorrowPolicyRequest,
     operator: tuple[int, Role] = Depends(require_role(Role.SYSTEM_ADMIN)),
@@ -49,7 +101,13 @@ def save_borrow_policy(
     )
 
 
-@router.put("/fine-rules", status_code=200, response_model=FineRuleView)
+@router.put(
+    "/fine-rules",
+    status_code=200,
+    response_model=FineRuleView,
+    summary="维护罚款规则",
+    description="仅系统管理员。按借出物类型设置日单价与封顶金额（请求以「元」为单位）。",
+)
 def save_fine_rule(
     payload: SaveFineRuleRequest,
     operator: tuple[int, Role] = Depends(require_role(Role.SYSTEM_ADMIN)),

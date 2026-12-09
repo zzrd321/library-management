@@ -71,8 +71,8 @@ def test_updated_at_injected_by_clock(session) -> None:
     orm = session.execute(
         select(FineRuleORM).where(FineRuleORM.item_type == ItemType.THESIS.value)
     ).scalar_one()
-    assert orm.updated_at == clock.now().isoformat()
-    assert orm.updated_at == "2026-10-01T00:00:00"
+    assert orm.updated_at == clock.now()
+    assert orm.updated_at == datetime(2026, 10, 1)
 
 
 def test_mapper_round_trip() -> None:
@@ -82,7 +82,7 @@ def test_mapper_round_trip() -> None:
     assert orm.daily_rate_cents == 50
     assert orm.cap_cents == 5000
     # to_orm 故意不写 updated_at；模拟持久化行补入该列
-    orm.updated_at = "2026-10-01T00:00:00"
+    orm.updated_at = datetime(2026, 10, 1)
     back = to_domain(orm)
     assert back.item_type == ItemType.FOREIGN_BOOK
     assert back.daily_rate == Money(50)

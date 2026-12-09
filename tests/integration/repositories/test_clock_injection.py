@@ -45,7 +45,7 @@ def test_fine_record_created_at_from_fixed_clock(session):
         )
     )
     orm = session.query(FineRecordORM).filter_by(id=saved.id).first()
-    assert orm.created_at == "2026-10-01"
+    assert orm.created_at == datetime(2026, 10, 1, 0, 0)
 
 
 def test_loan_created_at_from_fixed_clock(session):
@@ -63,7 +63,7 @@ def test_loan_created_at_from_fixed_clock(session):
         )
     )
     orm = session.query(LoanORM).filter_by(id=saved.id).first()
-    assert orm.created_at == datetime(2026, 10, 1).isoformat()
+    assert orm.created_at == datetime(2026, 10, 1)
 
 
 def test_book_title_created_at_from_fixed_clock(session):
@@ -80,4 +80,4 @@ def test_book_title_created_at_from_fixed_clock(session):
         )
     )
     orm = session.query(BookTitleORM).filter_by(id=saved.id).first()
-    assert orm.created_at == datetime(2026, 10, 1).isoformat()
+    assert orm.created_at == datetime(2026, 10, 1)

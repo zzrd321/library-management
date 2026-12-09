@@ -40,7 +40,7 @@ class FineRuleRepositoryImpl(FineRuleRepository):
     def save(self, rule: FineRule) -> FineRule:
         orm = to_orm(rule)
         # 规则变更即刷新 updated_at（新建与更新均覆盖）
-        orm.updated_at = self._clock.now().isoformat()
+        orm.updated_at = self._clock.now()
         # 同 item_type 视为同一条策略：查现存行并把其主键赋给新 orm，
         # 使 _base.persist 走「更新」路径，保证唯一约束下不重复插入。
         existing = self._session.execute(

@@ -36,15 +36,14 @@ class BookTitleRepositoryImpl(BookTitleRepository):
         )
         return book_title_to_domain(orm) if orm else None
 
-    def find_by_keyword(
+    def _filtered_query(
         self,
         keyword: Optional[str],
         isbn: Optional[str],
         category_code: Optional[str],
         item_type: Optional[ItemType],
-        page: int,
-        size: int,
-    ) -> List[BookTitle]:
+    ):
+        """构造 find_by_keyword / count_by_keyword 共用的过滤查询（T10 分页契约）。"""
         query = self._session.query(BookTitleORM).filter_by(deleted=0)
         if keyword:
             like = f"%{keyword}%"
@@ -57,13 +56,34 @@ class BookTitleRepositoryImpl(BookTitleRepository):
             query = query.filter(BookTitleORM.category_code == category_code)
         if item_type is not None:
             query = query.filter(BookTitleORM.item_type == item_type.value)
+        return query
+
+    def find_by_keyword(
+        self,
+        keyword: Optional[str],
+        isbn: Optional[str],
+        category_code: Optional[str],
+        item_type: Optional[ItemType],
+        page: int,
+        size: int,
+    ) -> List[BookTitle]:
+        query = self._filtered_query(keyword, isbn, category_code, item_type)
         query = query.order_by(BookTitleORM.id.asc()).limit(size).offset((page - 1) * size)
         return [book_title_to_domain(orm) for orm in query.all()]
+
+    def count_by_keyword(
+        self,
+        keyword: Optional[str],
+        isbn: Optional[str],
+        category_code: Optional[str],
+        item_type: Optional[ItemType],
+    ) -> int:
+        return self._filtered_query(keyword, isbn, category_code, item_type).count()
 
     def save(self, title: BookTitle) -> BookTitle:
         orm = book_title_to_orm(title)
         # 方案 A：领域实体无 created_at，直接在 ORM 层注入（String(19) datetime）。
         if not orm.created_at:
-            orm.created_at = self._clock.now().isoformat()
+            orm.created_at = self._clock.now()
         persistent = persist(self._session, orm, BookTitleORM)
         return book_title_to_domain(persistent)

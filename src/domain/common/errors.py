@@ -65,6 +65,17 @@ class InflightBusinessExists(BusinessRuleViolation):
         super().__init__(message=message, details={"reason": "INFLIGHT_BUSINESS"})
 
 
+class DuplicateKeyError(BusinessRuleViolation):
+    """业务唯一键冲突（映射 409 DUPLICATE_KEY）。
+
+    用于「先查后写」的业务级唯一性校验（学号/工号/条码/证号）；
+    数据库 1062 由 ``error_handlers`` 直接映射为同一错误码。
+    """
+
+    def __init__(self, message: str = "duplicate key") -> None:
+        super().__init__(message=message, details={"reason": "DUPLICATE_KEY"})
+
+
 class EntityNotFoundError(DomainError):
     def __init__(self, message: str = "entity not found") -> None:
         super().__init__(message=message, details={"reason": "NOT_FOUND"})

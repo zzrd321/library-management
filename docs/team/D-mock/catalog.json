@@ -1,0 +1,328 @@
+{
+  "module": "catalog",
+  "endpoints": {
+    "list": {
+      "method": "GET",
+      "path": "/api/v1/titles",
+      "body": {
+        "items": [
+          {
+            "title_id": 10,
+            "title": "软件工程",
+            "authors": "张海藩, 牟永敏",
+            "isbn": "9787111558422",
+            "publisher": "机械工业出版社",
+            "category_code": "TP311",
+            "item_type": "CHINESE_BOOK",
+            "item_count": 6,
+            "available_count": 1
+          },
+          {
+            "title_id": 11,
+            "title": "Clean Code: A Handbook of Agile Software Craftsmanship",
+            "authors": "Robert C. Martin",
+            "isbn": "9780132350884",
+            "publisher": "Prentice Hall",
+            "category_code": "TP311.5",
+            "item_type": "FOREIGN_BOOK",
+            "item_count": 1,
+            "available_count": 0
+          },
+          {
+            "title_id": 12,
+            "title": "计算机学报 2026年第11期",
+            "authors": "中国计算机学会",
+            "isbn": null,
+            "publisher": "科学出版社",
+            "category_code": "TP3",
+            "item_type": "CHINESE_MAGAZINE",
+            "item_count": 2,
+            "available_count": 1
+          },
+          {
+            "title_id": 13,
+            "title": "IEEE Transactions on Software Engineering, Vol.52 No.11",
+            "authors": "IEEE",
+            "isbn": null,
+            "publisher": "IEEE",
+            "category_code": "TP311",
+            "item_type": "FOREIGN_MAGAZINE",
+            "item_count": 2,
+            "available_count": 2
+          },
+          {
+            "title_id": 14,
+            "title": "分布式数据库事务优化研究",
+            "authors": "钱七",
+            "isbn": null,
+            "publisher": "清华大学",
+            "category_code": "TP311.13",
+            "item_type": "THESIS",
+            "item_count": 1,
+            "available_count": 0
+          },
+          {
+            "title_id": 15,
+            "title": "数据库系统概念（第6版）",
+            "authors": "Abraham Silberschatz, Henry F. Korth",
+            "isbn": "9787111375296",
+            "publisher": "机械工业出版社",
+            "category_code": "TP311.13",
+            "item_type": "CHINESE_BOOK",
+            "item_count": 3,
+            "available_count": 0
+          }
+        ],
+        "total": 6,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "detail": {
+      "method": "GET",
+      "path": "/api/v1/titles/{title_id}",
+      "body": {
+        "title_id": 10,
+        "title": "软件工程",
+        "authors": "张海藩, 牟永敏",
+        "isbn": "9787111558422",
+        "publisher": "机械工业出版社",
+        "category_code": "TP311",
+        "item_type": "CHINESE_BOOK",
+        "item_count": 6,
+        "available_count": 1,
+        "created_at": "2024-08-20T10:00:00",
+        "reservation_count": 0
+      }
+    },
+    "items": {
+      "method": "GET",
+      "path": "/api/v1/titles/{title_id}/items",
+      "body": {
+        "items": [
+          { "item_id": 11, "barcode": "B00011", "status": "BORROWED", "location": "A-01-01", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+          { "item_id": 12, "barcode": "B00012", "status": "BORROWED", "location": "A-01-02", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+          { "item_id": 13, "barcode": "B00013", "status": "BORROWED", "location": "A-01-03", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+          { "item_id": 14, "barcode": "B00014", "status": "BORROWED", "location": "A-01-04", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+          { "item_id": 15, "barcode": "B00015", "status": "AVAILABLE", "location": "A-01-05", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+          { "item_id": 16, "barcode": "B00016", "status": "BORROWED", "location": "A-01-06", "item_type": "CHINESE_BOOK", "language": "CHINESE", "edition": "第2版", "issue_no": null, "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 }
+        ],
+        "total": 6,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "item_by_barcode": {
+      "method": "GET",
+      "path": "/api/v1/items/by-barcode/{barcode}",
+      "variants": [
+        {
+          "scenario": "可借副本（工作台借出用）",
+          "request": { "barcode": "B00015" },
+          "status": 200,
+          "body": {
+            "item_id": 15,
+            "barcode": "B00015",
+            "status": "AVAILABLE",
+            "location": "A-01-05",
+            "item_type": "CHINESE_BOOK",
+            "title_id": 10,
+            "title": "软件工程",
+            "authors": "张海藩, 牟永敏",
+            "edition": "第2版",
+            "language": "CHINESE"
+          }
+        },
+        {
+          "scenario": "在借副本（不可借）",
+          "request": { "barcode": "B00012" },
+          "status": 200,
+          "body": {
+            "item_id": 12,
+            "barcode": "B00012",
+            "status": "BORROWED",
+            "location": "A-01-02",
+            "item_type": "CHINESE_BOOK",
+            "title_id": 10,
+            "title": "软件工程",
+            "authors": "张海藩, 牟永敏",
+            "edition": "第2版",
+            "language": "CHINESE"
+          }
+        },
+        {
+          "scenario": "预约保留副本（不可借）",
+          "request": { "barcode": "B00042" },
+          "status": 200,
+          "body": {
+            "item_id": 42,
+            "barcode": "B00042",
+            "status": "RESERVED",
+            "location": "B-02-03",
+            "item_type": "CHINESE_BOOK",
+            "title_id": 15,
+            "title": "数据库系统概念（第6版）",
+            "authors": "Abraham Silberschatz, Henry F. Korth",
+            "edition": "第6版",
+            "language": "CHINESE"
+          }
+        }
+      ]
+    },
+    "create_title": {
+      "method": "POST",
+      "path": "/api/v1/titles",
+      "request": {
+        "title": "数据库系统实现",
+        "authors": "Hector Garcia-Molina",
+        "isbn": "9787111316749",
+        "publisher": "机械工业出版社",
+        "category_code": "TP311.13",
+        "item_type": "CHINESE_BOOK"
+      },
+      "status": 201,
+      "body": {
+        "title_id": 16,
+        "title": "数据库系统实现",
+        "authors": "Hector Garcia-Molina",
+        "isbn": "9787111316749",
+        "publisher": "机械工业出版社",
+        "category_code": "TP311.13",
+        "item_type": "CHINESE_BOOK",
+        "item_count": 0,
+        "available_count": 0
+      }
+    },
+    "update_title": {
+      "method": "PUT",
+      "path": "/api/v1/titles/{title_id}",
+      "status": 200,
+      "body": {
+        "title_id": 10,
+        "title": "软件工程（第3版）",
+        "authors": "张海藩, 牟永敏",
+        "isbn": "9787111558422",
+        "publisher": "机械工业出版社",
+        "category_code": "TP311",
+        "item_type": "CHINESE_BOOK",
+        "item_count": 6,
+        "available_count": 1
+      }
+    },
+    "delete_title": {
+      "method": "DELETE",
+      "path": "/api/v1/titles/{title_id}",
+      "status": 204,
+      "body": null
+    },
+    "add_item": {
+      "method": "POST",
+      "path": "/api/v1/titles/{title_id}/items",
+      "request": {
+        "barcode": "B00017",
+        "location": "A-01-07",
+        "item_type": "CHINESE_BOOK",
+        "language": "CHINESE",
+        "edition": "第2版"
+      },
+      "status": 201,
+      "body": {
+        "item_id": 17,
+        "barcode": "B00017",
+        "status": "AVAILABLE",
+        "title_id": 10,
+        "location": "A-01-07",
+        "item_type": "CHINESE_BOOK"
+      }
+    },
+    "delete_item": {
+      "method": "DELETE",
+      "path": "/api/v1/items/{item_id}",
+      "status": 204,
+      "body": null
+    }
+  },
+  "scenarios": {
+    "empty": {
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "search_no_result": {
+      "note": "GET /titles?keyword=不存在的书名",
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "thesis_items": {
+      "note": "GET /titles/14/items —— 学位论文专属字段",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "item_id": 51,
+              "barcode": "B00051",
+              "status": "BORROWED",
+              "location": "F-01-01",
+              "item_type": "THESIS",
+              "language": "CHINESE",
+              "edition": null,
+              "issue_no": null,
+              "advisor": "张教授",
+              "awarding_unit": "清华大学",
+              "degree": "博士",
+              "deleted": 0
+            }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "magazine_items": {
+      "note": "GET /titles/12/items —— 期刊专属字段",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            { "item_id": 31, "barcode": "B00031", "status": "BORROWED", "location": "D-01-01", "item_type": "CHINESE_MAGAZINE", "language": "CHINESE", "edition": null, "issue_no": "2026-11", "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 },
+            { "item_id": 32, "barcode": "B00032", "status": "AVAILABLE", "location": "D-01-02", "item_type": "CHINESE_MAGAZINE", "language": "CHINESE", "edition": null, "issue_no": "2026-11", "advisor": null, "awarding_unit": null, "degree": null, "deleted": 0 }
+          ],
+          "total": 2,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "error_delete_title_has_items": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该标题下还有 6 个副本，请先剔除全部副本",
+          "details": { "reason": "TITLE_HAS_ITEMS", "item_count": 6 }
+        }
+      }
+    },
+    "error_duplicate_barcode": {
+      "response": {
+        "status": 409,
+        "body": { "code": "DUPLICATE_KEY", "message": "条码已存在", "details": { "field": "barcode", "barcode": "B00015" } }
+      }
+    },
+    "error_delete_item_borrowed": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该副本在借或在预约保留中，不能剔除",
+          "details": { "reason": "ITEM_NOT_AVAILABLE", "status": "BORROWED" }
+        }
+      }
+    },
+    "error_barcode_not_found": {
+      "response": {
+        "status": 404,
+        "body": { "code": "NOT_FOUND", "message": "未找到该条码对应的副本", "details": { "barcode": "B99999" } }
+      }
+    }
+  }
+}

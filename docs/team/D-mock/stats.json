@@ -1,0 +1,134 @@
+{
+  "module": "stats",
+  "endpoints": {
+    "overview": {
+      "method": "GET",
+      "path": "/api/v1/stats/overview",
+      "body": {
+        "reader_count": 7,
+        "title_count": 6,
+        "item_count": 15,
+        "available_item_count": 4,
+        "active_loans": 10,
+        "today_borrowed": 3,
+        "today_returned": 2,
+        "overdue_loans": 1,
+        "unpaid_fines": 2,
+        "unpaid_amount": 5.00,
+        "waiting_reservations": 3,
+        "ready_reservations": 1,
+        "generated_at": "2026-11-29 16:00"
+      }
+    },
+    "reader_overview": {
+      "note": "读者 Token 调 /stats/overview 时应只返回本人维度（G-12e 角色裁剪）",
+      "method": "GET",
+      "path": "/api/v1/stats/overview",
+      "body": {
+        "active_loans": 2,
+        "overdue_loans": 0,
+        "waiting_reservations": 2,
+        "unpaid_fines": 1,
+        "unpaid_amount": 2.00,
+        "favorite_category": "CHINESE_BOOK",
+        "generated_at": "2026-11-29 16:00"
+      }
+    },
+    "trend": {
+      "method": "GET",
+      "path": "/api/v1/stats/trend",
+      "note": "样例 7 天；生产接口 days=30 返回 30 个点，缺数据的日期也要补 0",
+      "body": {
+        "days": 7,
+        "items": [
+          { "date": "2026-11-23", "borrowed": 4, "returned": 3 },
+          { "date": "2026-11-24", "borrowed": 6, "returned": 5 },
+          { "date": "2026-11-25", "borrowed": 5, "returned": 4 },
+          { "date": "2026-11-26", "borrowed": 8, "returned": 6 },
+          { "date": "2026-11-27", "borrowed": 7, "returned": 7 },
+          { "date": "2026-11-28", "borrowed": 9, "returned": 5 },
+          { "date": "2026-11-29", "borrowed": 3, "returned": 2 }
+        ]
+      }
+    },
+    "top_books": {
+      "method": "GET",
+      "path": "/api/v1/stats/top-books",
+      "body": {
+        "limit": 10,
+        "items": [
+          { "title_id": 10, "title": "软件工程", "authors": "张海藩, 牟永敏", "item_type": "CHINESE_BOOK", "borrow_count": 18 },
+          { "title_id": 15, "title": "数据库系统概念（第6版）", "authors": "Abraham Silberschatz, Henry F. Korth", "item_type": "CHINESE_BOOK", "borrow_count": 15 },
+          { "title_id": 12, "title": "计算机学报 2026年第11期", "authors": "中国计算机学会", "item_type": "CHINESE_MAGAZINE", "borrow_count": 11 },
+          { "title_id": 11, "title": "Clean Code: A Handbook of Agile Software Craftsmanship", "authors": "Robert C. Martin", "item_type": "FOREIGN_BOOK", "borrow_count": 9 },
+          { "title_id": 13, "title": "IEEE Transactions on Software Engineering, Vol.52 No.11", "authors": "IEEE", "item_type": "FOREIGN_MAGAZINE", "borrow_count": 7 },
+          { "title_id": 14, "title": "分布式数据库事务优化研究", "authors": "钱七", "item_type": "THESIS", "borrow_count": 4 }
+        ]
+      }
+    },
+    "categories": {
+      "method": "GET",
+      "path": "/api/v1/stats/categories",
+      "body": {
+        "items": [
+          { "item_type": "CHINESE_BOOK", "count": 9 },
+          { "item_type": "FOREIGN_BOOK", "count": 1 },
+          { "item_type": "CHINESE_MAGAZINE", "count": 2 },
+          { "item_type": "FOREIGN_MAGAZINE", "count": 2 },
+          { "item_type": "THESIS", "count": 1 }
+        ],
+        "total": 15
+      }
+    },
+    "overdue": {
+      "method": "GET",
+      "path": "/api/v1/stats/overdue",
+      "body": {
+        "items": [
+          {
+            "loan_id": 1003,
+            "reader_id": 2,
+            "reader_no": "2024002",
+            "reader_name": "李四",
+            "item_barcode": "B00013",
+            "title": "软件工程",
+            "due_date": "2026-11-17",
+            "overdue_days": 12,
+            "estimated_fine": 2.40
+          }
+        ],
+        "total": 1
+      }
+    }
+  },
+  "scenarios": {
+    "empty_trend": {
+      "note": "新库/无数据时趋势图不能白屏",
+      "response": {
+        "status": 200,
+        "body": {
+          "days": 7,
+          "items": [
+            { "date": "2026-11-23", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-24", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-25", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-26", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-27", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-28", "borrowed": 0, "returned": 0 },
+            { "date": "2026-11-29", "borrowed": 0, "returned": 0 }
+          ]
+        }
+      }
+    },
+    "empty_top_books": {
+      "response": { "status": 200, "body": { "limit": 10, "items": [] } }
+    },
+    "forbidden_reader_scope": {
+      "note": "若 B 决定读者不能访问全馆统计，则返回 403，前端降级为个人视图",
+      "response": {
+        "status": 403,
+        "body": { "code": "PERMISSION_DENIED", "message": "读者不能访问全馆统计", "details": null }
+      }
+    }
+  }
+}

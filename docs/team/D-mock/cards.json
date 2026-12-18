@@ -1,0 +1,202 @@
+{
+  "module": "cards",
+  "endpoints": {
+    "list": {
+      "method": "GET",
+      "path": "/api/v1/cards",
+      "body": {
+        "items": [
+          {
+            "card_id": 1,
+            "card_no": "C2026000001",
+            "reader_id": 1,
+            "reader_no": "2024001",
+            "reader_name": "张三",
+            "status": "ACTIVE",
+            "issued_at": "2024-09-02",
+            "updated_at": "2024-09-02"
+          },
+          {
+            "card_id": 2,
+            "card_no": "C2026000002",
+            "reader_id": 2,
+            "reader_no": "2024002",
+            "reader_name": "李四",
+            "status": "LOST",
+            "issued_at": "2024-09-02",
+            "updated_at": "2026-11-18"
+          },
+          {
+            "card_id": 3,
+            "card_no": "C2026000003",
+            "reader_id": 3,
+            "reader_no": "T2024001",
+            "reader_name": "王老师",
+            "status": "ACTIVE",
+            "issued_at": "2024-03-02",
+            "updated_at": "2024-03-02"
+          },
+          {
+            "card_id": 4,
+            "card_no": "C2026000004",
+            "reader_id": 4,
+            "reader_no": "2023001",
+            "reader_name": "赵六",
+            "status": "FROZEN",
+            "issued_at": "2023-09-02",
+            "updated_at": "2026-11-20"
+          },
+          {
+            "card_id": 5,
+            "card_no": "C2026000005",
+            "reader_id": 5,
+            "reader_no": "2020001",
+            "reader_name": "钱七",
+            "status": "CANCELLED",
+            "issued_at": "2020-09-02",
+            "updated_at": "2026-06-30"
+          },
+          {
+            "card_id": 6,
+            "card_no": "C2026000006",
+            "reader_id": 6,
+            "reader_no": "2025001",
+            "reader_name": "孙八",
+            "status": "ACTIVE",
+            "issued_at": "2025-09-02",
+            "updated_at": "2025-09-02"
+          }
+        ],
+        "total": 6,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "issue": {
+      "method": "POST",
+      "path": "/api/v1/cards",
+      "request": { "reader_id": 7 },
+      "status": 201,
+      "body": {
+        "card_id": 7,
+        "card_no": "C2026000007",
+        "reader_id": 7,
+        "reader_no": "2024003",
+        "reader_name": "周九",
+        "status": "ACTIVE",
+        "issued_at": "2026-11-29",
+        "updated_at": "2026-11-29"
+      }
+    },
+    "patch_status": {
+      "method": "PATCH",
+      "path": "/api/v1/cards/{card_id}",
+      "variants": [
+        {
+          "scenario": "挂失",
+          "request": { "status": "LOST" },
+          "status": 200,
+          "body": { "card_id": 1, "card_no": "C2026000001", "status": "LOST", "updated_at": "2026-11-29" }
+        },
+        {
+          "scenario": "冻结",
+          "request": { "status": "FROZEN" },
+          "status": 200,
+          "body": { "card_id": 1, "card_no": "C2026000001", "status": "FROZEN", "updated_at": "2026-11-29" }
+        },
+        {
+          "scenario": "恢复",
+          "request": { "status": "ACTIVE" },
+          "status": 200,
+          "body": { "card_id": 2, "card_no": "C2026000002", "status": "ACTIVE", "updated_at": "2026-11-29" }
+        }
+      ]
+    },
+    "reissue": {
+      "method": "POST",
+      "path": "/api/v1/cards/{card_id}/reissue",
+      "request": { "reason": "LOST" },
+      "status": 201,
+      "body": {
+        "old_card_no": "C2026000002",
+        "card_id": 8,
+        "card_no": "C2026000008",
+        "reader_id": 2,
+        "reader_name": "李四",
+        "status": "ACTIVE",
+        "issued_at": "2026-11-29"
+      }
+    },
+    "cancel": {
+      "method": "DELETE",
+      "path": "/api/v1/cards/{card_id}",
+      "status": 200,
+      "body": {
+        "card_id": 1,
+        "card_no": "C2026000001",
+        "reader_id": 1,
+        "status": "CANCELLED",
+        "updated_at": "2026-11-29",
+        "note": "注销后可重新办证（生成列 active_reader_id 置空）"
+      }
+    }
+  },
+  "scenarios": {
+    "empty": {
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "filter_cancelled": {
+      "note": "GET /cards?status=CANCELLED",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "card_id": 5,
+              "card_no": "C2026000005",
+              "reader_id": 5,
+              "reader_no": "2020001",
+              "reader_name": "钱七",
+              "status": "CANCELLED",
+              "issued_at": "2020-09-02",
+              "updated_at": "2026-06-30"
+            }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "error_active_card_exists": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该读者已持有有效借阅证",
+          "details": { "reason": "ACTIVE_CARD_EXISTS", "card_no": "C2026000001" }
+        }
+      }
+    },
+    "error_cancel_has_active_loan": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该读者有未归还图书，不能注销借阅证",
+          "details": { "reason": "ACTIVE_LOAN_EXISTS", "active_count": 2 }
+        }
+      }
+    },
+    "error_invalid_transition": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "已注销的借阅证不能恢复，请补办新证",
+          "details": { "reason": "INVALID_STATUS_TRANSITION", "from": "CANCELLED", "to": "ACTIVE" }
+        }
+      }
+    }
+  }
+}

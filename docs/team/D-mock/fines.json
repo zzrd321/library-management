@@ -1,0 +1,205 @@
+{
+  "module": "fines",
+  "endpoints": {
+    "list": {
+      "method": "GET",
+      "path": "/api/v1/fines",
+      "body": {
+        "items": [
+          {
+            "fine_id": 3001,
+            "loan_id": 1007,
+            "reader_id": 1,
+            "reader_no": "2024001",
+            "reader_name": "张三",
+            "item_barcode": "B00032",
+            "title": "计算机学报 2026年第11期",
+            "item_type": "CHINESE_MAGAZINE",
+            "overdue_days": 10,
+            "daily_rate": 0.20,
+            "amount": 2.00,
+            "status": "UNPAID",
+            "created_at": "2026-11-10 15:00",
+            "paid_at": null
+          },
+          {
+            "fine_id": 3002,
+            "loan_id": 1012,
+            "reader_id": 6,
+            "reader_no": "2025001",
+            "reader_name": "孙八",
+            "item_barcode": "B00015",
+            "title": "软件工程",
+            "item_type": "CHINESE_BOOK",
+            "overdue_days": 16,
+            "daily_rate": 0.20,
+            "amount": 3.20,
+            "status": "PAID",
+            "created_at": "2026-11-05 11:00",
+            "paid_at": "2026-11-06 09:30"
+          },
+          {
+            "fine_id": 3003,
+            "loan_id": 1014,
+            "reader_id": 2,
+            "reader_no": "2024002",
+            "reader_name": "李四",
+            "item_barcode": "B00033",
+            "title": "IEEE Transactions on Software Engineering, Vol.52 No.11",
+            "item_type": "FOREIGN_MAGAZINE",
+            "overdue_days": 10,
+            "daily_rate": 0.30,
+            "amount": 3.00,
+            "status": "UNPAID",
+            "created_at": "2026-11-14 17:20",
+            "paid_at": null
+          }
+        ],
+        "total": 3,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "my": {
+      "method": "GET",
+      "path": "/api/v1/fines/me",
+      "body": {
+        "items": [
+          {
+            "fine_id": 3001,
+            "loan_id": 1007,
+            "reader_id": 1,
+            "reader_no": "2024001",
+            "reader_name": "张三",
+            "item_barcode": "B00032",
+            "title": "计算机学报 2026年第11期",
+            "item_type": "CHINESE_MAGAZINE",
+            "overdue_days": 10,
+            "daily_rate": 0.20,
+            "amount": 2.00,
+            "status": "UNPAID",
+            "created_at": "2026-11-10 15:00",
+            "paid_at": null
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "summary": {
+      "method": "GET",
+      "path": "/api/v1/fines/summary",
+      "body": {
+        "month": "2026-11",
+        "unpaid_count": 2,
+        "unpaid_amount": 5.00,
+        "paid_this_month_count": 1,
+        "paid_this_month_amount": 3.20,
+        "generated_at": "2026-11-29 16:00"
+      }
+    },
+    "pay": {
+      "method": "POST",
+      "path": "/api/v1/fines/{fine_id}/pay",
+      "status": 200,
+      "body": {
+        "fine_id": 3001,
+        "loan_id": 1007,
+        "reader_id": 1,
+        "amount": 2.00,
+        "status": "PAID",
+        "paid_at": "2026-11-29 16:30"
+      }
+    },
+    "calculate": {
+      "method": "POST",
+      "path": "/api/v1/fines/calculate",
+      "request": { "loan_id": 1003 },
+      "status": 200,
+      "body": {
+        "fine_id": null,
+        "loan_id": 1003,
+        "item_type": "CHINESE_BOOK",
+        "overdue_days": 12,
+        "daily_rate": 0.20,
+        "amount": 2.40,
+        "capped": false,
+        "cap": 50.00,
+        "status": "UNPAID",
+        "note": "借阅未还时为预估金额，不落库；归还时才生成 fine_record"
+      }
+    }
+  },
+  "scenarios": {
+    "empty": {
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "filter_paid": {
+      "note": "GET /fines?status=PAID",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "fine_id": 3002,
+              "loan_id": 1012,
+              "reader_id": 6,
+              "reader_no": "2025001",
+              "reader_name": "孙八",
+              "item_barcode": "B00015",
+              "title": "软件工程",
+              "item_type": "CHINESE_BOOK",
+              "overdue_days": 16,
+              "daily_rate": 0.20,
+              "amount": 3.20,
+              "status": "PAID",
+              "created_at": "2026-11-05 11:00",
+              "paid_at": "2026-11-06 09:30"
+            }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "capped_example": {
+      "note": "封顶示例：55 天 × 0.20 = 11.00，未超 50.00 封顶；换成 300 天才会触发封顶 50.00",
+      "response": {
+        "status": 200,
+        "body": {
+          "fine_id": null,
+          "loan_id": 9999,
+          "item_type": "CHINESE_BOOK",
+          "overdue_days": 300,
+          "daily_rate": 0.20,
+          "amount": 50.00,
+          "capped": true,
+          "cap": 50.00,
+          "status": "UNPAID"
+        }
+      }
+    },
+    "error_already_paid": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该罚款已缴纳",
+          "details": { "reason": "FINE_ALREADY_PAID", "fine_id": 3002, "paid_at": "2026-11-06 09:30" }
+        }
+      }
+    },
+    "error_no_rule": {
+      "response": {
+        "status": 500,
+        "body": {
+          "code": "RULE_NOT_CONFIGURED",
+          "message": "罚款规则未配置该图书类型",
+          "details": { "item_type": "THESIS" }
+        }
+      }
+    }
+  }
+}

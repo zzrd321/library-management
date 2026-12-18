@@ -1,0 +1,239 @@
+{
+  "module": "circulation",
+  "endpoints": {
+    "list": {
+      "method": "GET",
+      "path": "/api/v1/loans",
+      "body": {
+        "items": [
+          { "loan_id": 1001, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00012", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-15", "due_date": "2026-12-15", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1002, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00021", "title": "Clean Code: A Handbook of Agile Software Craftsmanship", "item_type": "FOREIGN_BOOK", "borrowed_at": "2026-11-20", "due_date": "2026-12-20", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1003, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00013", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-10-18", "due_date": "2026-11-17", "returned_at": null, "status": "ACTIVE", "is_overdue": true, "overdue_days": 12, "fine_id": null, "fine_amount": 2.40, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1004, "reader_id": 4, "reader_no": "2023001", "reader_name": "赵六", "item_barcode": "B00031", "title": "计算机学报 2026年第11期", "item_type": "CHINESE_MAGAZINE", "borrowed_at": "2026-11-10", "due_date": "2027-01-09", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1005, "reader_id": 6, "reader_no": "2025001", "reader_name": "孙八", "item_barcode": "B00014", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-10-31", "due_date": "2026-11-30", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1006, "reader_id": 6, "reader_no": "2025001", "reader_name": "孙八", "item_barcode": "B00016", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-25", "due_date": "2026-12-25", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1007, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00032", "title": "计算机学报 2026年第11期", "item_type": "CHINESE_MAGAZINE", "borrowed_at": "2026-10-01", "due_date": "2026-10-31", "returned_at": "2026-11-10", "status": "RETURNED", "is_overdue": false, "overdue_days": 10, "fine_id": 3001, "fine_amount": 2.00, "fine_status": "UNPAID", "operator_id": 2 },
+          { "loan_id": 1008, "reader_id": 3, "reader_no": "T2024001", "reader_name": "王老师", "item_barcode": "B00034", "title": "IEEE Transactions on Software Engineering, Vol.52 No.11", "item_type": "FOREIGN_MAGAZINE", "borrowed_at": "2026-09-15", "due_date": "2026-11-14", "returned_at": "2026-11-14", "status": "RETURNED", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1009, "reader_id": 4, "reader_no": "2023001", "reader_name": "赵六", "item_barcode": "B00041", "title": "数据库系统概念（第6版）", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-08", "due_date": "2026-12-23", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1010, "reader_id": 3, "reader_no": "T2024001", "reader_name": "王老师", "item_barcode": "B00043", "title": "数据库系统概念（第6版）", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-20", "due_date": "2027-01-19", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1011, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00051", "title": "分布式数据库事务优化研究", "item_type": "THESIS", "borrowed_at": "2026-11-10", "due_date": "2026-12-10", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1012, "reader_id": 6, "reader_no": "2025001", "reader_name": "孙八", "item_barcode": "B00015", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-09-20", "due_date": "2026-10-20", "returned_at": "2026-11-05", "status": "RETURNED", "is_overdue": false, "overdue_days": 16, "fine_id": 3002, "fine_amount": 3.20, "fine_status": "PAID", "operator_id": 2 },
+          { "loan_id": 1013, "reader_id": 6, "reader_no": "2025001", "reader_name": "孙八", "item_barcode": "B00011", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-26", "due_date": "2026-12-26", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1014, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00033", "title": "IEEE Transactions on Software Engineering, Vol.52 No.11", "item_type": "FOREIGN_MAGAZINE", "borrowed_at": "2026-10-05", "due_date": "2026-11-04", "returned_at": "2026-11-14", "status": "RETURNED", "is_overdue": false, "overdue_days": 10, "fine_id": 3003, "fine_amount": 3.00, "fine_status": "UNPAID", "operator_id": 2 }
+        ],
+        "total": 14,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "my_loans": {
+      "method": "GET",
+      "path": "/api/v1/loans/readers/me/loans",
+      "body": {
+        "items": [
+          { "loan_id": 1001, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00012", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-11-15", "due_date": "2026-12-15", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1002, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00021", "title": "Clean Code: A Handbook of Agile Software Craftsmanship", "item_type": "FOREIGN_BOOK", "borrowed_at": "2026-11-20", "due_date": "2026-12-20", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1007, "reader_id": 1, "reader_no": "2024001", "reader_name": "张三", "item_barcode": "B00032", "title": "计算机学报 2026年第11期", "item_type": "CHINESE_MAGAZINE", "borrowed_at": "2026-10-01", "due_date": "2026-10-31", "returned_at": "2026-11-10", "status": "RETURNED", "is_overdue": false, "overdue_days": 10, "fine_id": 3001, "fine_amount": 2.00, "fine_status": "UNPAID", "operator_id": 2 }
+        ],
+        "total": 3,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "by_reader_active": {
+      "note": "GET /loans?reader_id=2&status=ACTIVE —— 工作台右下的在借列表",
+      "method": "GET",
+      "path": "/api/v1/loans",
+      "body": {
+        "items": [
+          { "loan_id": 1003, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00013", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-10-18", "due_date": "2026-11-17", "returned_at": null, "status": "ACTIVE", "is_overdue": true, "overdue_days": 12, "fine_id": null, "fine_amount": 2.40, "fine_status": null, "operator_id": 2 },
+          { "loan_id": 1011, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00051", "title": "分布式数据库事务优化研究", "item_type": "THESIS", "borrowed_at": "2026-11-10", "due_date": "2026-12-10", "returned_at": null, "status": "ACTIVE", "is_overdue": false, "overdue_days": 0, "fine_id": null, "fine_amount": 0.00, "fine_status": null, "operator_id": 2 }
+        ],
+        "total": 2,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "borrow": {
+      "method": "POST",
+      "path": "/api/v1/loans",
+      "request": { "reader_id": 1, "barcode": "B00015" },
+      "status": 201,
+      "body": {
+        "loan_id": 1015,
+        "item_barcode": "B00015",
+        "title": "软件工程",
+        "due_date": "2026-12-29",
+        "borrowed_at": "2026-11-29",
+        "operator_id": 2,
+        "operator_role": "LIBRARIAN"
+      }
+    },
+    "borrow_by_card": {
+      "note": "若 B 采纳 G-03d：允许直接传 card_no",
+      "method": "POST",
+      "path": "/api/v1/loans",
+      "request": { "card_no": "C2026000001", "barcode": "B00015" },
+      "status": 201,
+      "body": {
+        "loan_id": 1016,
+        "item_barcode": "B00015",
+        "title": "软件工程",
+        "due_date": "2026-12-29",
+        "borrowed_at": "2026-11-29",
+        "operator_id": 2,
+        "operator_role": "LIBRARIAN"
+      }
+    },
+    "return": {
+      "method": "POST",
+      "path": "/api/v1/loans/{loan_id}/return",
+      "variants": [
+        {
+          "scenario": "逾期 12 天，产生未缴罚款",
+          "request": { "loan_id": 1003, "reader_id": 2 },
+          "status": 200,
+          "body": {
+            "loan_id": 1003,
+            "returned_at": "2026-11-29",
+            "overdue_days": 12,
+            "fine_id": 3004,
+            "fine_amount": 2.40,
+            "fine_status": "UNPAID",
+            "item_disposition": "AVAILABLE"
+          }
+        },
+        {
+          "scenario": "按期归还，无罚款",
+          "request": { "loan_id": 1001, "reader_id": 1 },
+          "status": 200,
+          "body": {
+            "loan_id": 1001,
+            "returned_at": "2026-11-29",
+            "overdue_days": 0,
+            "fine_id": null,
+            "fine_amount": 0.00,
+            "fine_status": null,
+            "item_disposition": "AVAILABLE"
+          }
+        },
+        {
+          "scenario": "还书后为预约读者保留副本",
+          "request": { "loan_id": 1010, "reader_id": 3 },
+          "status": 200,
+          "body": {
+            "loan_id": 1010,
+            "returned_at": "2026-11-29",
+            "overdue_days": 0,
+            "fine_id": null,
+            "fine_amount": 0.00,
+            "fine_status": null,
+            "item_disposition": "RESERVED_TO:6"
+          }
+        }
+      ]
+    },
+    "detail": {
+      "method": "GET",
+      "path": "/api/v1/loans/{loan_id}",
+      "body": {
+        "loan_id": 1003,
+        "reader_id": 2,
+        "reader_no": "2024002",
+        "reader_name": "李四",
+        "item_id": 13,
+        "item_barcode": "B00013",
+        "title": "软件工程",
+        "item_type": "CHINESE_BOOK",
+        "borrowed_at": "2026-10-18",
+        "due_date": "2026-11-17",
+        "returned_at": null,
+        "status": "ACTIVE",
+        "is_overdue": true,
+        "overdue_days": 12,
+        "estimated_fine": 2.40,
+        "operator_id": 2,
+        "operator_role": "LIBRARIAN"
+      }
+    }
+  },
+  "scenarios": {
+    "empty": {
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "filter_overdue_only": {
+      "note": "GET /loans?overdue_only=true",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            { "loan_id": 1003, "reader_id": 2, "reader_no": "2024002", "reader_name": "李四", "item_barcode": "B00013", "title": "软件工程", "item_type": "CHINESE_BOOK", "borrowed_at": "2026-10-18", "due_date": "2026-11-17", "returned_at": null, "status": "ACTIVE", "is_overdue": true, "overdue_days": 12, "fine_id": null, "fine_amount": 2.40, "fine_status": null, "operator_id": 2 }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "error_card_not_active": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该读者借阅证状态为「挂失」，不能借阅",
+          "details": { "reason": "CARD_NOT_ACTIVE", "card_status": "LOST" }
+        }
+      }
+    },
+    "error_borrow_limit": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "已达借阅上限",
+          "details": { "reason": "BORROW_LIMIT_EXCEEDED", "current": 3, "limit": 3 }
+        }
+      }
+    },
+    "error_overdue_exists": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该读者存在超期未还图书，请先归还",
+          "details": { "reason": "OVERDUE_LOAN_EXISTS", "overdue_count": 1, "max_overdue_days": 12 }
+        }
+      }
+    },
+    "error_item_not_available": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该副本当前不可借（在借）",
+          "details": { "reason": "ITEM_NOT_AVAILABLE", "item_status": "BORROWED" }
+        }
+      }
+    },
+    "error_already_returned": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "BUSINESS_RULE_VIOLATION",
+          "message": "该借阅记录已归还",
+          "details": { "reason": "LOAN_ALREADY_RETURNED", "loan_id": 1007 }
+        }
+      }
+    },
+    "error_concurrency": {
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "CONCURRENCY_CONFLICT",
+          "message": "该副本刚被他人借出，请刷新后重试",
+          "details": { "reason": "ITEM_ALREADY_BORROWED" }
+        }
+      }
+    }
+  }
+}

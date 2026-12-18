@@ -1,0 +1,187 @@
+{
+  "module": "config",
+  "endpoints": {
+    "borrow_policies": {
+      "method": "GET",
+      "path": "/api/v1/policies/borrow-rules",
+      "body": {
+        "items": [
+          { "category": "JUNIOR_COLLEGE", "max_books": 3, "loan_days": 30, "updated_at": "2026-08-28 10:00" },
+          { "category": "UNDERGRADUATE", "max_books": 5, "loan_days": 30, "updated_at": "2026-08-28 10:00" },
+          { "category": "POSTGRADUATE", "max_books": 8, "loan_days": 45, "updated_at": "2026-08-28 10:00" },
+          { "category": "DOCTORAL", "max_books": 8, "loan_days": 45, "updated_at": "2026-08-28 10:00" },
+          { "category": "TEACHER", "max_books": 10, "loan_days": 60, "updated_at": "2026-08-28 10:00" }
+        ],
+        "total": 5
+      }
+    },
+    "fine_rules": {
+      "method": "GET",
+      "path": "/api/v1/policies/fine-rules",
+      "body": {
+        "items": [
+          { "item_type": "CHINESE_BOOK", "daily_rate": 0.20, "cap": 50.00, "updated_at": "2026-08-28 10:00" },
+          { "item_type": "FOREIGN_BOOK", "daily_rate": 0.30, "cap": 50.00, "updated_at": "2026-08-28 10:00" },
+          { "item_type": "CHINESE_MAGAZINE", "daily_rate": 0.20, "cap": 20.00, "updated_at": "2026-08-28 10:00" },
+          { "item_type": "FOREIGN_MAGAZINE", "daily_rate": 0.30, "cap": 50.00, "updated_at": "2026-08-28 10:00" },
+          { "item_type": "THESIS", "daily_rate": 0.50, "cap": 100.00, "updated_at": "2026-08-28 10:00" }
+        ],
+        "total": 5
+      }
+    },
+    "save_borrow_policy": {
+      "method": "PUT",
+      "path": "/api/v1/policies/borrow-rules",
+      "request": { "category": "UNDERGRADUATE", "max_books": 6, "loan_days": 30 },
+      "status": 200,
+      "body": { "category": "UNDERGRADUATE", "max_books": 6, "loan_days": 30, "updated_at": "2026-11-29 16:40" }
+    },
+    "save_fine_rule": {
+      "method": "PUT",
+      "path": "/api/v1/policies/fine-rules",
+      "request": { "item_type": "CHINESE_BOOK", "daily_rate": 0.25, "cap": 50.00 },
+      "status": 200,
+      "body": { "item_type": "CHINESE_BOOK", "daily_rate": 0.25, "cap": 50.00, "updated_at": "2026-11-29 16:40" }
+    },
+    "admins_list": {
+      "method": "GET",
+      "path": "/api/v1/admins",
+      "body": {
+        "items": [
+          { "admin_id": 1, "staff_no": "A0001", "name": "系统管理员", "role": "SYSTEM_ADMIN", "created_at": "2026-08-28 09:00", "deleted": 0 },
+          { "admin_id": 2, "staff_no": "L0001", "name": "李馆员", "role": "LIBRARIAN", "created_at": "2026-08-28 09:10", "deleted": 0 },
+          { "admin_id": 3, "staff_no": "L0002", "name": "王馆员", "role": "LIBRARIAN", "created_at": "2026-08-28 09:20", "deleted": 1 }
+        ],
+        "total": 3,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "admin_create": {
+      "method": "POST",
+      "path": "/api/v1/admins",
+      "request": { "staff_no": "L0003", "name": "张馆员", "role": "LIBRARIAN", "password": "abc12345" },
+      "status": 201,
+      "body": { "admin_id": 4, "staff_no": "L0003", "name": "张馆员", "role": "LIBRARIAN", "created_at": "2026-11-29 16:45" }
+    },
+    "admin_delete": {
+      "method": "DELETE",
+      "path": "/api/v1/admins/{admin_id}",
+      "status": 204,
+      "body": null
+    },
+    "import_logs": {
+      "method": "GET",
+      "path": "/api/v1/admin/import/logs",
+      "body": {
+        "items": [
+          {
+            "log_id": 2,
+            "operator_id": 1,
+            "operator_role": "SYSTEM_ADMIN",
+            "target_table": "library_items",
+            "file_name": "items_20261128.csv",
+            "total_rows": 100,
+            "success_rows": 97,
+            "failed_rows": 3,
+            "status": "PARTIAL",
+            "started_at": "2026-11-28 14:00",
+            "finished_at": "2026-11-28 14:01",
+            "errors": [
+              { "row": 23, "field": "barcode", "reason": "条码已存在：B00015" },
+              { "row": 57, "field": "title_id", "reason": "标题不存在：99999" },
+              { "row": 88, "field": "location", "reason": "馆藏位置为空" }
+            ]
+          },
+          {
+            "log_id": 1,
+            "operator_id": 1,
+            "operator_role": "SYSTEM_ADMIN",
+            "target_table": "readers",
+            "file_name": "readers_20261108.csv",
+            "total_rows": 50,
+            "success_rows": 50,
+            "failed_rows": 0,
+            "status": "SUCCESS",
+            "started_at": "2026-11-08 10:00",
+            "finished_at": "2026-11-08 10:00",
+            "errors": []
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "import_template": {
+      "method": "GET",
+      "path": "/api/v1/admin/import/template",
+      "note": "返回 text/csv 附件；前端用 a[download] 触发保存",
+      "status": 200,
+      "body": {
+        "filename": "readers_template.csv",
+        "headers": ["reader_no", "name", "reader_category", "contact", "grade", "department"]
+      }
+    },
+    "import_readers": {
+      "method": "POST",
+      "path": "/api/v1/admin/import/readers",
+      "status": 200,
+      "body": {
+        "log_id": 3,
+        "target_table": "readers",
+        "total_rows": 10,
+        "success_rows": 9,
+        "failed_rows": 1,
+        "status": "PARTIAL",
+        "errors": [{ "row": 4, "field": "reader_no", "reason": "读者号已存在：2024001" }]
+      }
+    },
+    "demo_queries": {
+      "method": "GET",
+      "path": "/api/v1/system/demo-queries",
+      "body": {
+        "items": [
+          { "code": "V-01", "title": "当前在借明细视图", "kind": "view", "sql": "SELECT * FROM v_active_loans ORDER BY due_date;" },
+          { "code": "V-02", "title": "可借图书（含可借数）", "kind": "view", "sql": "SELECT * FROM v_available_titles ORDER BY available_count DESC;" },
+          { "code": "V-03", "title": "逾期读者清单", "kind": "view", "sql": "SELECT * FROM v_overdue_loans ORDER BY overdue_days DESC;" },
+          { "code": "V-04", "title": "预约排队（ROW_NUMBER）", "kind": "view", "sql": "SELECT * FROM v_reservation_queue ORDER BY title_id, queue_position;" },
+          { "code": "F-01", "title": "读者在借数函数", "kind": "function", "sql": "SELECT reader_no, fn_active_loan_count(reader_id) AS cnt FROM readers ORDER BY cnt DESC LIMIT 10;" },
+          { "code": "P-01", "title": "存储过程：办借书", "kind": "procedure", "sql": "CALL sp_borrow_book(1, 'B00015', 2, @loan_id); SELECT @loan_id;" },
+          { "code": "P-02", "title": "存储过程：月度报表", "kind": "procedure", "sql": "CALL sp_monthly_report('2026-11');" },
+          { "code": "Q-01", "title": "窗口函数：各分类借阅排名", "kind": "query", "sql": "SELECT item_type, title, borrow_count, RANK() OVER (PARTITION BY item_type ORDER BY borrow_count DESC) rk FROM (SELECT t.item_type, t.title, COUNT(*) borrow_count FROM loans l JOIN library_items i ON i.id=l.item_id JOIN book_titles t ON t.id=i.title_id GROUP BY t.item_type, t.title) x;" },
+          { "code": "Q-02", "title": "CTE + 递归：分类层级统计", "kind": "query", "sql": "WITH RECURSIVE cat AS (SELECT 1 lvl, 'TP' code UNION ALL SELECT lvl+1, CONCAT(code,'1') FROM cat WHERE lvl<3) SELECT * FROM cat;" },
+          { "code": "Q-03", "title": "EXPLAIN 执行计划", "kind": "explain", "sql": "EXPLAIN SELECT * FROM loans l JOIN readers r ON r.id=l.reader_id WHERE l.status='ACTIVE' AND l.due_date < CURDATE();" },
+          { "code": "T-01", "title": "事务与回滚", "kind": "transaction", "sql": "START TRANSACTION; UPDATE library_items SET status='BORROWED' WHERE barcode='B00015'; SELECT status FROM library_items WHERE barcode='B00015'; ROLLBACK;" }
+        ],
+        "total": 11
+      }
+    }
+  },
+  "scenarios": {
+    "error_borrow_policy_invalid": {
+      "response": {
+        "status": 400,
+        "body": { "code": "VALIDATION_FAILED", "message": "借阅上限必须为正整数", "details": { "field": "max_books", "value": 0 } }
+      }
+    },
+    "error_admin_duplicate": {
+      "response": {
+        "status": 409,
+        "body": { "code": "DUPLICATE_KEY", "message": "工号已存在", "details": { "field": "staff_no", "staff_no": "L0001" } }
+      }
+    },
+    "error_delete_self": {
+      "response": {
+        "status": 409,
+        "body": { "code": "BUSINESS_RULE_VIOLATION", "message": "不能删除当前登录账号", "details": { "reason": "CANNOT_DELETE_SELF" } }
+      }
+    },
+    "error_import_bad_csv": {
+      "response": {
+        "status": 400,
+        "body": { "code": "VALIDATION_FAILED", "message": "CSV 表头不符合模板", "details": { "expected": ["reader_no", "name", "reader_category", "contact", "grade", "department"], "actual": ["学号", "姓名"] } }
+      }
+    }
+  }
+}

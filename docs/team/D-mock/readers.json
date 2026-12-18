@@ -1,0 +1,351 @@
+{
+  "module": "readers",
+  "endpoints": {
+    "list": {
+      "method": "GET",
+      "path": "/api/v1/readers",
+      "body": {
+        "items": [
+          {
+            "reader_id": 1,
+            "reader_no": "2024001",
+            "name": "张三",
+            "reader_category": "UNDERGRADUATE",
+            "contact": "zhangsan@example.edu",
+            "grade": "2024级",
+            "department": null,
+            "registered_at": "2024-09-01",
+            "deleted": 0,
+            "card_no": "C2026000001",
+            "card_status": "ACTIVE",
+            "active_count": 2,
+            "max_books": 5,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 2.00,
+            "active_reservations": 2
+          },
+          {
+            "reader_id": 2,
+            "reader_no": "2024002",
+            "name": "李四",
+            "reader_category": "UNDERGRADUATE",
+            "contact": "lisi@example.edu",
+            "grade": "2024级",
+            "department": null,
+            "registered_at": "2024-09-01",
+            "deleted": 0,
+            "card_no": "C2026000002",
+            "card_status": "LOST",
+            "active_count": 2,
+            "max_books": 5,
+            "overdue_count": 1,
+            "max_overdue_days": 12,
+            "unpaid_amount": 3.00,
+            "active_reservations": 1
+          },
+          {
+            "reader_id": 3,
+            "reader_no": "T2024001",
+            "name": "王老师",
+            "reader_category": "TEACHER",
+            "contact": "wang@example.edu",
+            "grade": null,
+            "department": "计算机学院",
+            "registered_at": "2024-03-01",
+            "deleted": 0,
+            "card_no": "C2026000003",
+            "card_status": "ACTIVE",
+            "active_count": 1,
+            "max_books": 10,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 0
+          },
+          {
+            "reader_id": 4,
+            "reader_no": "2023001",
+            "name": "赵六",
+            "reader_category": "POSTGRADUATE",
+            "contact": "zhaoliu@example.edu",
+            "grade": "2023级",
+            "department": null,
+            "registered_at": "2023-09-01",
+            "deleted": 0,
+            "card_no": "C2026000004",
+            "card_status": "FROZEN",
+            "active_count": 2,
+            "max_books": 8,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 0
+          },
+          {
+            "reader_id": 5,
+            "reader_no": "2020001",
+            "name": "钱七",
+            "reader_category": "DOCTORAL",
+            "contact": "qianqi@example.edu",
+            "grade": "2020级",
+            "department": null,
+            "registered_at": "2020-09-01",
+            "deleted": 0,
+            "card_no": "C2026000005",
+            "card_status": "CANCELLED",
+            "active_count": 0,
+            "max_books": 8,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 0
+          },
+          {
+            "reader_id": 6,
+            "reader_no": "2025001",
+            "name": "孙八",
+            "reader_category": "JUNIOR_COLLEGE",
+            "contact": "sunba@example.edu",
+            "grade": "2025级",
+            "department": null,
+            "registered_at": "2025-09-01",
+            "deleted": 0,
+            "card_no": "C2026000006",
+            "card_status": "ACTIVE",
+            "active_count": 3,
+            "max_books": 3,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 1
+          },
+          {
+            "reader_id": 7,
+            "reader_no": "2024003",
+            "name": "周九",
+            "reader_category": "UNDERGRADUATE",
+            "contact": "zhoujiu@example.edu",
+            "grade": "2024级",
+            "department": null,
+            "registered_at": "2024-09-05",
+            "deleted": 0,
+            "card_no": null,
+            "card_status": null,
+            "active_count": 0,
+            "max_books": 5,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 0
+          },
+          {
+            "reader_id": 8,
+            "reader_no": "2022009",
+            "name": "吴十",
+            "reader_category": "UNDERGRADUATE",
+            "contact": "wushi@example.edu",
+            "grade": "2022级",
+            "department": null,
+            "registered_at": "2022-09-01",
+            "deleted": 1,
+            "card_no": null,
+            "card_status": null,
+            "active_count": 0,
+            "max_books": 5,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "unpaid_amount": 0.00,
+            "active_reservations": 0
+          }
+        ],
+        "total": 8,
+        "page": 1,
+        "size": 20
+      }
+    },
+    "detail": {
+      "method": "GET",
+      "path": "/api/v1/readers/{reader_id}",
+      "body": {
+        "reader_id": 1,
+        "reader_no": "2024001",
+        "name": "张三",
+        "reader_category": "UNDERGRADUATE",
+        "contact": "zhangsan@example.edu",
+        "grade": "2024级",
+        "department": null,
+        "registered_at": "2024-09-01",
+        "deleted": 0,
+        "card": { "card_no": "C2026000001", "status": "ACTIVE", "issued_at": "2024-09-02" },
+        "active_count": 2,
+        "max_books": 5,
+        "loan_days": 30,
+        "overdue_count": 0,
+        "unpaid_amount": 2.00,
+        "active_reservations": 2,
+        "active_loans": [
+          { "loan_id": 1001, "item_barcode": "B00012", "title": "软件工程", "borrowed_at": "2026-11-15", "due_date": "2026-12-15" },
+          { "loan_id": 1002, "item_barcode": "B00021", "title": "Clean Code", "borrowed_at": "2026-11-20", "due_date": "2026-12-20" }
+        ]
+      }
+    },
+    "by_card": {
+      "method": "GET",
+      "path": "/api/v1/readers/by-card/{card_no}",
+      "variants": [
+        {
+          "scenario": "正常读者（可借）",
+          "request": { "card_no": "C2026000001" },
+          "status": 200,
+          "body": {
+            "reader_id": 1,
+            "reader_no": "2024001",
+            "name": "张三",
+            "reader_category": "UNDERGRADUATE",
+            "card_no": "C2026000001",
+            "card_status": "ACTIVE",
+            "max_books": 5,
+            "loan_days": 30,
+            "active_count": 2,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "active_reservations": 2,
+            "unpaid_amount": 2.00
+          }
+        },
+        {
+          "scenario": "证已挂失（借出禁用）",
+          "request": { "card_no": "C2026000002" },
+          "status": 200,
+          "body": {
+            "reader_id": 2,
+            "reader_no": "2024002",
+            "name": "李四",
+            "reader_category": "UNDERGRADUATE",
+            "card_no": "C2026000002",
+            "card_status": "LOST",
+            "max_books": 5,
+            "loan_days": 30,
+            "active_count": 2,
+            "overdue_count": 1,
+            "max_overdue_days": 12,
+            "active_reservations": 1,
+            "unpaid_amount": 3.00
+          }
+        },
+        {
+          "scenario": "额度已满",
+          "request": { "card_no": "C2026000006" },
+          "status": 200,
+          "body": {
+            "reader_id": 6,
+            "reader_no": "2025001",
+            "name": "孙八",
+            "reader_category": "JUNIOR_COLLEGE",
+            "card_no": "C2026000006",
+            "card_status": "ACTIVE",
+            "max_books": 3,
+            "loan_days": 30,
+            "active_count": 3,
+            "overdue_count": 0,
+            "max_overdue_days": 0,
+            "active_reservations": 1,
+            "unpaid_amount": 0.00
+          }
+        }
+      ]
+    },
+    "create": {
+      "method": "POST",
+      "path": "/api/v1/readers",
+      "status": 201,
+      "body": {
+        "reader_id": 9,
+        "reader_no": "2024004",
+        "name": "郑十一",
+        "reader_category": "UNDERGRADUATE",
+        "contact": "zheng11@example.edu",
+        "grade": "2024级",
+        "department": null,
+        "registered_at": "2026-11-29"
+      }
+    },
+    "update": {
+      "method": "PUT",
+      "path": "/api/v1/readers/{reader_id}",
+      "status": 200,
+      "body": {
+        "reader_id": 1,
+        "reader_no": "2024001",
+        "name": "张三",
+        "reader_category": "UNDERGRADUATE",
+        "contact": "zhangsan_new@example.edu",
+        "grade": "2024级",
+        "department": null,
+        "registered_at": "2024-09-01"
+      }
+    },
+    "delete": {
+      "method": "DELETE",
+      "path": "/api/v1/readers/{reader_id}",
+      "status": 204,
+      "body": null
+    }
+  },
+  "scenarios": {
+    "empty": {
+      "response": { "status": 200, "body": { "items": [], "total": 0, "page": 1, "size": 20 } }
+    },
+    "filter_no_card": {
+      "note": "GET /readers?card_status=NONE",
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "reader_id": 7,
+              "reader_no": "2024003",
+              "name": "周九",
+              "reader_category": "UNDERGRADUATE",
+              "contact": "zhoujiu@example.edu",
+              "grade": "2024级",
+              "department": null,
+              "registered_at": "2024-09-05",
+              "deleted": 0,
+              "card_no": null,
+              "card_status": null,
+              "active_count": 0,
+              "max_books": 5,
+              "overdue_count": 0,
+              "max_overdue_days": 0,
+              "unpaid_amount": 0.00,
+              "active_reservations": 0
+            }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 20
+        }
+      }
+    },
+    "error_duplicate_reader_no": {
+      "response": {
+        "status": 409,
+        "body": { "code": "DUPLICATE_KEY", "message": "读者号已存在", "details": { "field": "reader_no" } }
+      }
+    },
+    "error_delete_has_loan": {
+      "response": {
+        "status": 409,
+        "body": { "code": "BUSINESS_RULE_VIOLATION", "message": "该读者有未归还图书，不能删除", "details": { "reason": "ACTIVE_LOAN_EXISTS", "active_count": 2 } }
+      }
+    },
+    "error_card_not_found": {
+      "response": {
+        "status": 404,
+        "body": { "code": "NOT_FOUND", "message": "未找到该借阅证", "details": { "card_no": "C9999999999" } }
+      }
+    }
+  }
+}
